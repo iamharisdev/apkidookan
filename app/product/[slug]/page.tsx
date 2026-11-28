@@ -9,14 +9,33 @@ import Stars from "@/components/Stars";
 import AddToCart from "./AddToCart";
 import ProductReviews from "@/components/ProductReviews";
 import { ratingOf, reviewsFor } from "@/lib/reviews";
+import JsonLd from "@/components/JsonLd";
+import { breadcrumbJsonLd, productJsonLd } from "@/lib/seo";
+import type { Metadata } from "next";
 
 export function generateStaticParams() {
   return products.map((p) => ({ slug: p.slug }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }) {
+export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const p = getProduct(params.slug);
-  return { title: p?.name ?? "Product", description: p?.description };
+  if (!p) return { title: "Product nahi mila" };
+  const cat = getCategory(p.category);
+  const off = p.oldPrice ? ` (${Math.round((1 - p.price / p.oldPrice) * 100)}% off)` : "";
+  const title = `${p.name} — ${formatPrice(p.price)}${off}`;
+  const description = `${p.description} ${cat ? cat.name + " · " : ""}Lahore se poore Pakistan mein delivery, Cash on Delivery, ${store.returnDays} din wapsi.`.slice(0, 300);
+  return {
+    title,
+    description,
+    alternates: { canonical: `/product/${p.slug}` },
+    openGraph: { type: "website", url: `/product/${p.slug}`, title: `${p.name} | ${store.name}`, description },
+    twitter: { card: "summary_large_image", title: `${p.name} | ${store.name}`, description },
+    other: {
+      "product:price:amount": String(p.price),
+      "product:price:currency": store.currencyCode,
+      "product:availability": p.stock > 0 ? "in stock" : "out of stock",
+    },
+  };
 }
 
 export default function ProductPage({ params }: { params: { slug: string } }) {
@@ -26,8 +45,12 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
   const related = products.filter((x) => x.category === p.category && x.id !== p.id).slice(0, 4);
   return (
     <div className="container-x py-8">
-      <nav className="mb-6 text-sm text-stone-500">
-        <Link href="/" className="hover:text-brand-700">Home</Link> / <Link href={`/shop?cat=${p.category}`} className="hover:text-brand-700">{cat?.name}</Link> / <span className="text-ink">{p.name}</span>
+      <JsonLd data={[
+        productJsonLd(p, cat?.name),
+        breadcrumbJsonLd([{ name: "Home", path: "/" }, ...(cat ? [{ name: cat.name, path: `/category/${cat.id}` }] : []), { name: p.name, path: `/product/${p.slug}` }]),
+      ]} />
+      <nav className="mb-6 text-sm text-stone-500" aria-label="Breadcrumb">
+        <Link href="/" className="hover:text-brand-700">Home</Link> / <Link href={`/category/${p.category}`} className="hover:text-brand-700">{cat?.name}</Link> / <span className="text-ink">{p.name}</span>
       </nav>
       <div className="grid gap-10 md:grid-cols-2">
         <div className="animate-fade-up md:sticky md:top-28 md:self-start"><ZoomImage p={p} /></div>

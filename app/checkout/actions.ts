@@ -68,7 +68,7 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
     await saveNewOrder(order);
   } catch (e) {
     console.error("Order save fail", e);
-    return { ok: false, error: `Order save nahi ho saka. Dobara try karein ya WhatsApp karein: ${store.phone}` };
+    return { ok: false, error: `Order save nahi ho saka. Dobara try karein ya rabta karein: ${store.phone || store.email}` };
   }
 
   // Email fail ho to bhi order ho chuka hai — sirf log karo

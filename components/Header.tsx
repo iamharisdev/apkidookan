@@ -88,7 +88,7 @@ export default function Header() {
               <span>🚚 Rs {store.freeShippingOver.toLocaleString()} se zyada ke order par free delivery</span>
               <span>💵 Cash on Delivery available</span>
               <span>↩️ 7 din mein aasaan wapsi</span>
-              <span>📞 {store.phone}</span>
+              <span>{store.phone ? `📞 ${store.phone}` : `✉️ ${store.email}`}</span>
               <span>🛡️ Selected items par warranty</span>
             </div>
           ))}

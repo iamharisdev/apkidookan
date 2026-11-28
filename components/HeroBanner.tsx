@@ -64,7 +64,7 @@ export default function HeroBanner({ items }: { items: Product[] }) {
             {!out && p.stock <= 5 && <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">⚡ Sirf {p.stock} baqi</span>}
             {out && <span className="rounded-full bg-ink px-3 py-1 text-xs font-semibold text-white">Out of stock</span>}
           </div>
-          <h1 className="text-3xl font-extrabold sm:text-4xl leading-[1.1] tracking-tight md:text-5xl lg:text-6xl">{p.name}</h1>
+          <h2 className="text-3xl font-extrabold sm:text-4xl leading-[1.1] tracking-tight md:text-5xl lg:text-6xl">{p.name}</h2>
           <p className="mt-3 line-clamp-2 max-w-lg text-stone-700 sm:mt-4 sm:line-clamp-3 sm:text-lg">{detail}</p>
           <div className="mt-6 flex items-baseline gap-3">
             <span className="text-3xl font-extrabold text-brand-800 sm:text-4xl">{formatPrice(p.price)}</span>

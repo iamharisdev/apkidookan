@@ -60,3 +60,12 @@ Pending reviews repo ki `data` branch mein **encrypted** rehte hain (repo public
 - Real images: `components/ProductImage.tsx` mein `next/image` laga dein
 - Real orders: `app/checkout/page.tsx` → `submit()` mein apni API / Stripe call
 - Colors: `tailwind.config.ts` → `brand`
+
+## SEO + GEO
+- Har page ka apna title / description / canonical, share image (`opengraph-image`), `sitemap.xml`, `robots.txt`, `manifest`.
+- Structured data (JSON-LD): OnlineStore (pata, phone), WebSite search, Product (price, stock, delivery, return policy,
+  sirf **asli** reviews ki rating), BreadcrumbList, ItemList (categories), FAQPage.
+- Category pages: `/category/<id>` (text `lib/seo.ts` mein). FAQ: `/faq` (sawal `lib/seo.ts` → `faqs`).
+- GEO (AI search): `/llms.txt` (dukaan + products + FAQ ka khulasa), AI bots ko `robots.txt` mein ijazat.
+- ⚠️ `lib/config.ts` mein **asli** phone, WhatsApp, email, pata, Google Maps lat/lng aur social links daalein.
+- Google Search Console: `GOOGLE_SITE_VERIFICATION` env var (HTML tag ka code), phir sitemap submit karein.

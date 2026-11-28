@@ -7,6 +7,10 @@ import HeroArt from "@/components/HeroArt";
 import Countdown from "@/components/Countdown";
 import HeroBanner from "@/components/HeroBanner";
 import Testimonials from "@/components/Testimonials";
+import type { Metadata } from "next";
+import { categoryDescription, faqs } from "@/lib/seo";
+
+export const metadata: Metadata = { alternates: { canonical: "/" }, openGraph: { url: "/" } };
 
 export default function Home() {
   const featured = products.filter((p) => p.featured);
@@ -20,6 +24,9 @@ export default function Home() {
   return (
     <>
       {/* TOP BANNER — admin ke chune hue products (🎯). Koi na chuna ho to purana hero. */}
+      {bannerItems.length > 0 && (
+        <h1 className="sr-only">{store.name} — Wood furniture, decor, lighting aur electrical products online, Lahore se poore Pakistan mein delivery</h1>
+      )}
       {bannerItems.length > 0 ? <HeroBanner items={bannerItems} /> : (
       <section className="relative overflow-hidden bg-gradient-to-br from-brand-100 via-brand-50 to-white">
         <div className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 animate-blob rounded-full bg-brand-300/40 blur-3xl" />
@@ -67,7 +74,7 @@ export default function Home() {
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
           {categories.map((c, i) => (
             <Reveal key={c.id} delay={i * 60}>
-              <Link href={`/shop?cat=${c.id}`}
+              <Link href={`/category/${c.id}`}
                 className="group flex h-full flex-col items-center gap-3 rounded-2xl border border-stone-200 bg-white p-5 text-center shadow-soft transition duration-300 hover:-translate-y-1.5 hover:border-brand-300 hover:shadow-lift">
                 <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-50 text-4xl transition duration-300 group-hover:rotate-6 group-hover:scale-110 group-hover:bg-brand-100">{c.icon}</span>
                 <span className="text-sm font-semibold">{c.name}</span>
@@ -117,6 +124,33 @@ export default function Home() {
 
       {/* REVIEWS — sirf approved, asli reviews */}
       <Testimonials />
+
+      {/* ABOUT + FAQ — Google aur AI search ke liye saaf maloomat */}
+      <section className="container-x grid gap-8 pb-16 lg:grid-cols-2">
+        <Reveal>
+          <h2 className="text-2xl font-extrabold">{store.name} ke baare mein</h2>
+          <p className="mt-3 text-stone-700">{store.description}</p>
+          <ul className="mt-4 space-y-2 text-sm text-stone-700">
+            {categories.map((c) => (
+              <li key={c.id}><Link href={`/category/${c.id}`} className="font-semibold text-brand-700 hover:underline">{c.icon} {c.name}</Link> — {categoryDescription(c)}</li>
+            ))}
+          </ul>
+        </Reveal>
+        <Reveal delay={100}>
+          <h2 className="text-2xl font-extrabold">Aam sawal</h2>
+          <div className="mt-3 space-y-2">
+            {faqs.slice(1, 5).map((f) => (
+              <details key={f.q} className="group rounded-xl border border-stone-200 bg-white p-4 shadow-soft">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold">
+                  {f.q}<span className="text-brand-600 transition group-open:rotate-45">+</span>
+                </summary>
+                <p className="mt-2 text-sm text-stone-600">{f.a}</p>
+              </details>
+            ))}
+          </div>
+          <Link href="/faq" className="mt-3 inline-block text-sm font-semibold text-brand-700 hover:underline">Sab sawal dekhein →</Link>
+        </Reveal>
+      </section>
 
       {/* TRUST */}
       <section className="container-x grid grid-cols-2 gap-4 pb-4 lg:grid-cols-4">

@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState, useEffect } from "react";
+import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { categories, products } from "@/lib/products";
 import { useCart } from "@/lib/cart";
@@ -10,19 +11,19 @@ const CEIL = Math.max(1000, Math.ceil(Math.max(0, ...products.map((p) => p.price
 
 const sorts = { featured: "Featured", "price-asc": "Price: Low to High", "price-desc": "Price: High to Low", rating: "Top Rated" } as const;
 
-export default function ShopClient() {
+export default function ShopClient({ fixedCat, intro }: { fixedCat?: string; intro?: string } = {}) {
   const sp = useSearchParams();
   const router = useRouter();
   const { wishlist } = useCart();
   const [q, setQ] = useState(sp.get("q") || "");
-  const [cat, setCat] = useState(sp.get("cat") || "");
+  const [cat, setCat] = useState(fixedCat || sp.get("cat") || "");
   const [sort, setSort] = useState<keyof typeof sorts>("featured");
   const [max, setMax] = useState(CEIL);
   const [inStock, setInStock] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const wishOnly = sp.get("wish") === "1";
 
-  useEffect(() => { setQ(sp.get("q") || ""); setCat(sp.get("cat") || ""); }, [sp]);
+  useEffect(() => { setQ(sp.get("q") || ""); setCat(fixedCat || sp.get("cat") || ""); }, [sp, fixedCat]);
 
   const list = useMemo(() => {
     let l = products.filter((p) =>
@@ -37,17 +38,18 @@ export default function ShopClient() {
     return l;
   }, [q, cat, sort, max, inStock, wishOnly, wishlist]);
 
-  const reset = () => { setQ(""); setCat(""); setMax(CEIL); setInStock(false); router.push("/shop"); };
+  const reset = () => { setQ(""); setCat(fixedCat || ""); setMax(CEIL); setInStock(false); router.push(fixedCat ? `/category/${fixedCat}` : "/shop"); };
 
   return (
     <div className="container-x py-8">
       <h1 className="animate-fade-up text-3xl font-extrabold md:text-4xl">{wishOnly ? "My Wishlist ❤️" : cat ? categories.find((c) => c.id === cat)?.name : "All Products"}</h1>
-      <p className="mb-5 text-sm text-stone-500"><span key={list.length} className="inline-block animate-pop font-semibold text-brand-700">{list.length}</span> products</p>
+      {intro && <p className="mt-2 max-w-3xl text-stone-600">{intro}</p>}
+      <p className="mb-5 mt-1 text-sm text-stone-500"><span key={list.length} className="inline-block animate-pop font-semibold text-brand-700">{list.length}</span> products</p>
 
       <div className="no-scrollbar -mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1">
-        <button onClick={() => setCat("")} className={`chip ${!cat ? "chip-active" : ""}`}>✨ Sab</button>
+        <Link href="/shop" className={`chip ${!cat ? "chip-active" : ""}`}>✨ Sab</Link>
         {categories.map((c) => (
-          <button key={c.id} onClick={() => setCat(c.id)} className={`chip ${cat === c.id ? "chip-active" : ""}`}>{c.icon} {c.name}</button>
+          <Link key={c.id} href={`/category/${c.id}`} className={`chip ${cat === c.id ? "chip-active" : ""}`}>{c.icon} {c.name}</Link>
         ))}
       </div>
 
