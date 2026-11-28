@@ -6,6 +6,7 @@ import { useCart } from "@/lib/cart";
 import { products } from "@/lib/products";
 import { formatPrice, store } from "@/lib/config";
 import Summary from "@/components/Summary";
+import { placeOrder } from "./actions";
 
 const cities = ["Lahore", "Karachi", "Islamabad", "Rawalpindi", "Faisalabad", "Multan", "Peshawar", "Quetta", "Sialkot", "Gujranwala"];
 
@@ -14,6 +15,7 @@ export default function Checkout() {
   const router = useRouter();
   const [pay, setPay] = useState("cod");
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const shipping = subtotal >= store.freeShippingOver ? 0 : store.shippingFee;
 
   if (!items.length)
@@ -22,15 +24,16 @@ export default function Checkout() {
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
-    const data = Object.fromEntries(new FormData(e.currentTarget));
-    // Dummy order — yahan apni API / Stripe / JazzCash integration lagayein
-    await new Promise((r) => setTimeout(r, 1200));
-    const orderId = "DK" + Date.now().toString().slice(-6);
+    setError("");
+    const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    const r = await placeOrder({ ...d, name: d.name, phone: d.phone, address: d.address, city: d.city, pay, items: items.map((i) => ({ id: i.id, qty: i.qty })) })
+      .catch(() => ({ ok: false as const, error: "Internet ka masla — dobara try karein." }));
+    if (!r.ok) { setError(r.error); setLoading(false); return; }
     try {
-      sessionStorage.setItem("last-order", JSON.stringify({ orderId, name: data.name, total: subtotal + shipping, pay }));
+      sessionStorage.setItem("last-order", JSON.stringify({ orderId: r.id, name: d.name, total: r.total, pay: r.pay }));
     } catch {}
     clear();
-    router.push(`/order-success?id=${orderId}`);
+    router.push(`/order-success?id=${r.id}`);
   };
 
   return (
@@ -60,12 +63,10 @@ export default function Checkout() {
                 <input type="radio" name="pay" value={v} checked={pay === v} onChange={() => setPay(v)} className="accent-brand-600" /> {l}
               </label>
             ))}
-            {pay === "card" && (
-              <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                <input placeholder="4242 4242 4242 4242" className="input sm:col-span-3" />
-                <input placeholder="MM/YY" className="input" /><input placeholder="CVC" className="input" />
-                <p className="text-xs text-stone-500 sm:col-span-3">Demo mode — koi real payment nahi hogi.</p>
-              </div>
+            {pay !== "cod" && (
+              <p className="mt-3 rounded-lg bg-brand-50 p-3 text-sm text-brand-800">
+                ℹ️ Order ke baad hum aap ko {pay === "card" ? "card payment ka link" : "JazzCash / Easypaisa account ki details"} WhatsApp par bhejenge. Payment confirm hone par order dispatch hoga.
+              </p>
             )}
           </section>
         </div>
@@ -73,7 +74,10 @@ export default function Checkout() {
           <ul className="mt-4 space-y-1 border-t pt-3 text-xs text-stone-600">
             {items.map((i) => { const p = products.find((x) => x.id === i.id); return p && <li key={i.id} className="flex justify-between gap-2"><span className="truncate">{p.name} × {i.qty}</span><span>{formatPrice(p.price * i.qty)}</span></li>; })}
           </ul>
-          <button disabled={loading} className="btn-primary mt-4 w-full">{loading ? "Placing order..." : "Place order"}</button>
+          {/* bots ke liye chhupa field */}
+          <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
+          {error && <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+          <button disabled={loading} className="btn-primary mt-4 w-full">{loading ? "Order ho raha hai..." : "Place order"}</button>
         </Summary>
       </form>
     </div>

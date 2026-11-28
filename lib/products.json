@@ -51,7 +51,8 @@
         "Warranty": "1 year"
       },
       "id": "1",
-      "slug": "sheesham-coffee-table"
+      "slug": "sheesham-coffee-table",
+      "banner": true
     },
     {
       "name": "Wooden Bookshelf (5 Tier)",
@@ -219,7 +220,8 @@
         "Life": "25,000 hrs"
       },
       "id": "10",
-      "slug": "led-bulb-12w-pack-of-4"
+      "slug": "led-bulb-12w-pack-of-4",
+      "banner": true
     },
     {
       "name": "Wooden Pendant Lamp",
@@ -346,7 +348,8 @@
         "Power": "45W"
       },
       "id": "17",
-      "slug": "ceiling-fan-56-energy-saver"
+      "slug": "ceiling-fan-56-energy-saver",
+      "banner": true
     },
     {
       "name": "Electric Kettle 1.8L",

@@ -16,6 +16,8 @@ export type Product = {
   reviews: number;
   stock: number;
   featured?: boolean;
+  banner?: boolean; // home page ke top banner/slider mein dikhe
+  bannerText?: string; // banner ki chhoti detail (khali ho to description)
   description: string;
   specs: Record<string, string>;
   hue: number; // placeholder image color

@@ -34,6 +34,26 @@ Local dev mein (`GITHUB_TOKEN` na ho) seedha file mein save hota hai.
 
 Local: `.env.local` mein `ADMIN_PASSWORD=...` likhein, phir http://localhost:3000/admin
 
+## Orders (`/admin/orders`)
+- Checkout par order **asli** save hota hai (prices server par dobara hisaab hoti hain).
+- Orders repo ki `data` branch mein har mahine ki alag **encrypted** file mein (`orders/2026-11.json`) — customer ka phone/address koi nahi parh sakta.
+- Admin: naye orders, status (Naya → Confirmed → Dispatched → Delivered / Cancelled), courier/tracking, "paisa mil gaya", andar ka note,
+  customer ko WhatsApp (har status ka message tayyar), address copy.
+- **Email:** naye order par admin ko email (order ki poori detail + admin panel ka link). Vercel mein set karein:
+  `SMTP_USER` (Gmail), `SMTP_PASS` (Gmail **App Password** — Google Account → Security → 2-Step Verification → App passwords),
+  optional `ORDER_EMAIL_TO`. Email fail ho to bhi order save rehta hai.
+- Card / JazzCash: koi online payment nahi — admin order ke baad WhatsApp par payment details bhejta hai.
+
+## Customer reviews (`/admin/reviews`)
+1. Admin product chun kar customer ke liye **private link** banata hai (WhatsApp par bhej sakta hai).
+   Link sirf ek dafa chalta hai, 30 din mein expire. Bina link ke form nahi khulta.
+2. Customer stars + review bhejta hai → admin panel mein "Naye reviews" mein aata hai.
+3. Admin **Approve** kare to website par (product page + home) 1–2 minute mein dikhta hai.
+
+Pending reviews repo ki `data` branch mein **encrypted** rehte hain (repo public hai, koi parh na sake).
+`vercel.json` ki wajah se `data` branch par deploy nahi hota.
+⚠️ `ADMIN_PASSWORD` badalne se pehle pending reviews approve/reject kar lein — warna wo khul nahi sakenge.
+
 ## Customize
 - Store name, phone, WhatsApp, shipping: `lib/config.ts`
 - Products & categories: `/admin` panel (ya `lib/products.json`)

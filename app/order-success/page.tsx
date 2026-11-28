@@ -17,7 +17,9 @@ function Inner() {
         <p>Order ID: <b>{id}</b></p>
         {o?.total !== undefined && <p>Total: <b>{formatPrice(o.total)}</b></p>}
         {o?.pay && <p>Payment: <b>{o.pay === "cod" ? "Cash on Delivery" : o.pay === "card" ? "Card" : "Mobile Wallet"}</b></p>}
-        <p className="pt-2 text-stone-500">Delivery 3–5 working days mein.</p>
+        {o?.pay && o.pay !== "cod" && <p className="text-brand-700">Payment ki details hum WhatsApp par bhejenge.</p>}
+        <p className="pt-2 text-stone-500">Hum jald aap ko call/WhatsApp kar ke order confirm karenge. Delivery 3–5 working days mein.</p>
+        <p className="text-xs text-stone-400">Order ID sambhal kar rakhein — sawal ho to yehi batayein.</p>
       </div>
       <Link href="/shop" className="btn-primary mt-8">Continue shopping</Link>
     </div>

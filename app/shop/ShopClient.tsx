@@ -5,6 +5,9 @@ import { categories, products } from "@/lib/products";
 import { useCart } from "@/lib/cart";
 import ProductCard from "@/components/ProductCard";
 
+// Slider ki hadd = sab se mehngi cheez (admin naye products daale to bhi sab dikhein)
+const CEIL = Math.max(1000, Math.ceil(Math.max(0, ...products.map((p) => p.price)) / 500) * 500);
+
 const sorts = { featured: "Featured", "price-asc": "Price: Low to High", "price-desc": "Price: High to Low", rating: "Top Rated" } as const;
 
 export default function ShopClient() {
@@ -14,8 +17,9 @@ export default function ShopClient() {
   const [q, setQ] = useState(sp.get("q") || "");
   const [cat, setCat] = useState(sp.get("cat") || "");
   const [sort, setSort] = useState<keyof typeof sorts>("featured");
-  const [max, setMax] = useState(25000);
+  const [max, setMax] = useState(CEIL);
   const [inStock, setInStock] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
   const wishOnly = sp.get("wish") === "1";
 
   useEffect(() => { setQ(sp.get("q") || ""); setCat(sp.get("cat") || ""); }, [sp]);
@@ -33,32 +37,32 @@ export default function ShopClient() {
     return l;
   }, [q, cat, sort, max, inStock, wishOnly, wishlist]);
 
-  const reset = () => { setQ(""); setCat(""); setMax(25000); setInStock(false); router.push("/shop"); };
+  const reset = () => { setQ(""); setCat(""); setMax(CEIL); setInStock(false); router.push("/shop"); };
 
   return (
     <div className="container-x py-8">
-      <h1 className="text-3xl font-bold">{wishOnly ? "My Wishlist" : cat ? categories.find((c) => c.id === cat)?.name : "All Products"}</h1>
-      <p className="mb-6 text-sm text-stone-500">{list.length} products</p>
-      <div className="grid gap-6 md:grid-cols-[220px_1fr]">
-        <aside className="space-y-5 rounded-xl border border-stone-200 bg-white p-4 text-sm md:sticky md:top-24 md:self-start">
+      <h1 className="animate-fade-up text-3xl font-extrabold md:text-4xl">{wishOnly ? "My Wishlist ❤️" : cat ? categories.find((c) => c.id === cat)?.name : "All Products"}</h1>
+      <p className="mb-5 text-sm text-stone-500"><span key={list.length} className="inline-block animate-pop font-semibold text-brand-700">{list.length}</span> products</p>
+
+      <div className="no-scrollbar -mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1">
+        <button onClick={() => setCat("")} className={`chip ${!cat ? "chip-active" : ""}`}>✨ Sab</button>
+        {categories.map((c) => (
+          <button key={c.id} onClick={() => setCat(c.id)} className={`chip ${cat === c.id ? "chip-active" : ""}`}>{c.icon} {c.name}</button>
+        ))}
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-[230px_1fr]">
+        <button onClick={() => setShowFilters(!showFilters)} className="btn-outline py-2 md:hidden">⚙️ Filters {showFilters ? "chhupayein" : "dikhayein"}</button>
+        <aside className={`space-y-5 rounded-2xl border border-stone-200 bg-white p-4 text-sm shadow-soft md:sticky md:top-28 md:block md:self-start ${showFilters ? "block animate-fade-up" : "hidden"}`}>
           <div>
             <p className="mb-2 font-semibold">Search</p>
             <input value={q} onChange={(e) => setQ(e.target.value)} className="input" placeholder="e.g. table" />
           </div>
           <div>
-            <p className="mb-2 font-semibold">Category</p>
-            <label className="flex items-center gap-2 py-0.5"><input type="radio" checked={!cat} onChange={() => setCat("")} /> All</label>
-            {categories.map((c) => (
-              <label key={c.id} className="flex items-center gap-2 py-0.5">
-                <input type="radio" checked={cat === c.id} onChange={() => setCat(c.id)} /> {c.name}
-              </label>
-            ))}
-          </div>
-          <div>
             <p className="mb-2 font-semibold">Max price: Rs {max.toLocaleString()}</p>
-            <input type="range" min={500} max={25000} step={500} value={max} onChange={(e) => setMax(+e.target.value)} className="w-full accent-brand-600" />
+            <input type="range" min={500} max={CEIL} step={500} value={max} onChange={(e) => setMax(+e.target.value)} className="w-full accent-brand-600" />
           </div>
-          <label className="flex items-center gap-2"><input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} /> In stock only</label>
+          <label className="flex items-center gap-2"><input type="checkbox" className="h-4 w-4 accent-brand-600" checked={inStock} onChange={(e) => setInStock(e.target.checked)} /> In stock only</label>
           <button onClick={reset} className="btn-outline w-full py-2">Reset filters</button>
         </aside>
         <div>
@@ -68,9 +72,17 @@ export default function ShopClient() {
             </select>
           </div>
           {list.length ? (
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">{list.map((p) => <ProductCard key={p.id} p={p} />)}</div>
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+              {list.map((p, i) => (
+                <div key={`${p.id}-${cat}-${sort}`} className="animate-fade-up" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}><ProductCard p={p} /></div>
+              ))}
+            </div>
           ) : (
-            <div className="rounded-xl bg-white p-10 text-center text-stone-500">Koi product nahi mila. <button onClick={reset} className="font-semibold text-brand-700">Reset</button></div>
+            <div className="flex flex-col items-center gap-3 rounded-2xl bg-white p-12 text-center text-stone-500 shadow-soft">
+              <span className="animate-float text-5xl">{wishOnly ? "💔" : "🔍"}</span>
+              <p>{wishOnly ? "Wishlist abhi khali hai." : "Koi product nahi mila."}</p>
+              <button onClick={reset} className="btn-primary">{wishOnly ? "Products dekhein" : "Filters reset karein"}</button>
+            </div>
           )}
         </div>
       </div>

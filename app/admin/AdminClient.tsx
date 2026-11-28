@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import type { Catalog, CategoryInfo, Product } from "@/lib/products";
 import { slugify } from "@/lib/products";
 import { formatPrice } from "@/lib/config";
-import { logout, publishCatalog } from "./actions";
+import { publishCatalog } from "./actions";
 
 type Props = { initial: Catalog; initialVersion: string; mode: "github" | "local" };
 
@@ -88,7 +88,6 @@ export default function AdminClient({ initial, initialVersion, mode }: Props) {
         {dirty && <span className="text-sm font-medium text-amber-700">● Unsaved changes</span>}
         <button className="btn-outline" disabled={!dirty || pending} onClick={() => { setCatalog(JSON.parse(saved)); setMsg(null); }}>Undo all</button>
         <button className="btn-primary" disabled={!dirty || pending} onClick={publish}>{pending ? "Saving..." : "Save & Publish"}</button>
-        <form action={logout}><button className="btn text-stone-500 hover:text-ink">Logout</button></form>
         {msg && <p className={`w-full text-sm ${msg.ok ? "text-green-700" : "text-red-600"}`}>{msg.text}</p>}
       </div>
 
@@ -105,7 +104,7 @@ export default function AdminClient({ initial, initialVersion, mode }: Props) {
 
       {showCats && <CategoryEditor categories={categories} products={products} onChange={(categories) => setCatalog((c) => ({ ...c, categories }))} />}
 
-      <p className="mb-2 text-sm text-stone-500">{list.length} products {mode === "local" && "· local dev mode (file mein save hota hai)"}</p>
+      <p className="mb-2 text-sm text-stone-500">🎯 Banner mein: {products.filter((p) => p.banner).length} · {list.length} products {mode === "local" && "· local dev mode (file mein save hota hai)"}</p>
       <div className="divide-y rounded-2xl bg-white shadow-sm">
         {list.map((p) => (
           <div key={p.id}>
@@ -113,7 +112,7 @@ export default function AdminClient({ initial, initialVersion, mode }: Props) {
               <span className="flex h-10 w-10 items-center justify-center rounded-lg text-xl" style={{ background: `hsl(${p.hue} 60% 85%)` }}>{p.icon}</span>
               <button className="min-w-[180px] flex-1 text-left font-medium hover:text-brand-600" onClick={() => setOpen(open === p.id ? null : p.id)}>
                 {p.name}
-                <span className="block text-xs font-normal text-stone-500">{categories.find((c) => c.id === p.category)?.name ?? "—"} · stock {p.stock}{p.featured && " · ⭐ featured"}</span>
+                <span className="block text-xs font-normal text-stone-500">{categories.find((c) => c.id === p.category)?.name ?? "—"} · stock {p.stock}{p.featured && " · ⭐ featured"}{p.banner && " · 🎯 banner"}</span>
               </button>
               <div className="text-right text-sm">
                 <div className="font-semibold">{formatPrice(p.price)}</div>
@@ -174,6 +173,16 @@ function ProductEditor({ p, categories, onChange }: { p: Product; categories: Ca
       <label className="flex items-center gap-2 self-end pb-2 text-sm font-medium">
         <input type="checkbox" checked={!!p.featured} onChange={(e) => set({ featured: e.target.checked || undefined })} /> Home page par featured ⭐
       </label>
+
+      <div className="rounded-xl border-2 border-dashed border-brand-200 bg-white p-3 sm:col-span-2 lg:col-span-4">
+        <label className="flex items-center gap-2 text-sm font-semibold">
+          <input type="checkbox" checked={!!p.banner} onChange={(e) => set({ banner: e.target.checked || undefined })} /> 🎯 Website ke top banner mein dikhayein
+        </label>
+        {p.banner && (
+          <input className="input mt-2" maxLength={200} value={p.bannerText ?? ""} onChange={(e) => set({ bannerText: e.target.value || undefined })}
+            placeholder="Banner ki chhoti detail (khali chhorein to description dikhegi)" />
+        )}
+      </div>
 
       <Field label="Rating (0–5)"><input type="number" min={0} max={5} step={0.1} className="input" value={p.rating} onChange={(e) => set({ rating: Number(e.target.value) })} /></Field>
       <Field label="Reviews"><input type="number" min={0} className="input" value={p.reviews} onChange={(e) => set({ reviews: num(e.target.value) })} /></Field>
