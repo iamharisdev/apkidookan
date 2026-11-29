@@ -22,15 +22,28 @@ export function safeEqual(a: string, b: string) {
 
 export const adminPassword = () => process.env.ADMIN_PASSWORD || "";
 
+/**
+ * APP_SECRET: lamba random secret (sirf Vercel mein). Public cheezon (review links, encrypted data) par
+ * dastkhat / taala isi se — taake koi offline baith kar ADMIN_PASSWORD guess na kar sake.
+ * Pehli value naye kaam ke liye; doosri (purana tareeqa = password) sirf purana data / links kholne ke liye.
+ */
+export const appSecret = () => process.env.APP_SECRET || "";
+export const secretsFor = () => {
+  const s = appSecret(), pw = adminPassword();
+  return s ? [s, pw].filter(Boolean) : [pw].filter(Boolean);
+};
+
+// Session: secret + password dono — password badlo to sab session khatam
+const sessionKey = () => `session:${appSecret()}:${adminPassword()}`;
+
 export async function createSessionToken() {
   const exp = String(Math.floor(Date.now() / 1000) + SESSION_SECONDS);
-  return `${exp}.${await hmac("session:" + adminPassword(), exp)}`;
+  return `${exp}.${await hmac(sessionKey(), exp)}`;
 }
 
 export async function verifySessionToken(token: string | undefined) {
-  const pw = adminPassword();
-  if (!pw || !token) return false;
+  if (!adminPassword() || !token) return false;
   const [exp, sig] = token.split(".");
   if (!exp || !sig || Number(exp) < Date.now() / 1000) return false;
-  return safeEqual(sig, await hmac("session:" + pw, exp));
+  return safeEqual(sig, await hmac(sessionKey(), exp));
 }

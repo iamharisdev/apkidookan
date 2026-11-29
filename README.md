@@ -69,3 +69,12 @@ Pending reviews repo ki `data` branch mein **encrypted** rehte hain (repo public
 - GEO (AI search): `/llms.txt` (dukaan + products + FAQ ka khulasa), AI bots ko `robots.txt` mein ijazat.
 - ⚠️ `lib/config.ts` mein **asli** phone, WhatsApp, email, pata, Google Maps lat/lng aur social links daalein.
 - Google Search Console: `GOOGLE_SITE_VERIFICATION` env var (HTML tag ka code), phir sitemap submit karein.
+
+## Security
+- Security headers (CSP, clickjacking block, HSTS, nosniff, Referrer/Permissions-Policy) — `next.config.mjs`.
+- Admin: password + signed httpOnly cookie, har admin action server par dobara check. Login: ek IP se 15 min mein 5 koshishein.
+- Orders / reviews spam: honeypot + har IP ki hadd. Prices server par dobara hisaab.
+- Private data (orders, pending reviews) public repo mein **encrypted**. Taala `APP_SECRET` se (na ho to `ADMIN_PASSWORD`).
+- ⚠️ `APP_SECRET` ek dafa lagane ke baad na hatayein/badlein — warna purane orders nahi khulenge.
+- Aur mazboot karne ke liye: Vercel → Firewall → rate limit rule (`/admin/login`, `/checkout`), GitHub / Vercel / Gmail par 2FA,
+  GitHub token ki expiry, aur repo **private** karna (Settings → Danger Zone → Change visibility).

@@ -1,7 +1,8 @@
 "use server";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { ADMIN_COOKIE, SESSION_SECONDS, adminPassword, createSessionToken, safeEqual, verifySessionToken } from "@/lib/admin-auth";
+import { ADMIN_COOKIE, SESSION_SECONDS, adminPassword, appSecret, createSessionToken, hmac, safeEqual, verifySessionToken } from "@/lib/admin-auth";
+import { rateLimit, resetLimit } from "@/lib/rate-limit";
 import { normalizeCatalog, saveCatalog } from "@/lib/catalog-store";
 import type { Catalog } from "@/lib/products";
 import { updateOrder } from "@/lib/order-store";
@@ -15,11 +16,18 @@ async function requireAdmin() {
 export async function login(_prev: string | null, form: FormData): Promise<string | null> {
   const pw = adminPassword();
   if (!pw) return "ADMIN_PASSWORD env var set nahi hai.";
-  const given = String(form.get("password") ?? "");
-  if (!safeEqual(given, pw)) {
+  // Ek IP se 15 minute mein 5 ghalat koshishein, sab IPs mila kar 50 (password guess karne walon ke liye)
+  if (!rateLimit("login", 5, 15 * 60) || !rateLimit("login-all", 50, 15 * 60, "*")) {
+    return "Bohat zyada koshishein. 15 minute baad dobara try karein.";
+  }
+  const given = String(form.get("password") ?? "").slice(0, 200);
+  // Dono ka HMAC milao — lambai ya waqt se password ka andaza na lage
+  const k = "login-cmp:" + appSecret();
+  if (!safeEqual(await hmac(k, given), await hmac(k, pw))) {
     await new Promise((r) => setTimeout(r, 1000)); // brute-force ko dheema karo
     return "Galat password.";
   }
+  resetLimit("login");
   cookies().set(ADMIN_COOKIE, await createSessionToken(), {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",

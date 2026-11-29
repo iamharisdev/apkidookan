@@ -1,5 +1,5 @@
 // Sirf server par. Review links, pending reviews (encrypted), approve/reject.
-import { adminPassword, hmac, safeEqual } from "./admin-auth";
+import { hmac, safeEqual, secretsFor } from "./admin-auth";
 import { open, seal } from "./secure-box";
 import { readRepoFile, updateRepoFile } from "./repo-files";
 import type { Review } from "./reviews";
@@ -20,13 +20,19 @@ const randomId = () => Array.from(crypto.getRandomValues(new Uint8Array(9)), (b)
 export async function createReviewToken(productId: string, name: string) {
   const data: TokenData = { t: randomId(), p: productId, n: name.slice(0, 60), e: Math.floor(Date.now() / 1000) + LINK_DAYS * 86400 };
   const payload = b64url(JSON.stringify(data));
-  return `${payload}.${(await hmac("review:" + adminPassword(), payload)).slice(0, 32)}`;
+  const [secret] = secretsFor();
+  if (!secret) throw new Error("ADMIN_PASSWORD / APP_SECRET set nahi.");
+  return `${payload}.${(await hmac("review:" + secret, payload)).slice(0, 32)}`;
 }
 
 export async function verifyReviewToken(token: string): Promise<TokenData | null> {
   const [payload, sig] = (token || "").split(".");
-  if (!payload || !sig || !adminPassword()) return null;
-  if (!safeEqual(sig, (await hmac("review:" + adminPassword(), payload)).slice(0, 32))) return null;
+  if (!payload || !sig || payload.length > 600) return null;
+  let valid = false;
+  for (const secret of secretsFor()) {
+    if (safeEqual(sig, (await hmac("review:" + secret, payload)).slice(0, 32))) { valid = true; break; }
+  }
+  if (!valid) return null;
   try {
     const d = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as TokenData;
     return d.e > Date.now() / 1000 ? d : null;

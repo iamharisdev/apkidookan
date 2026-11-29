@@ -1,11 +1,13 @@
 "use server";
 import { addPendingReview, randomId, verifyReviewToken } from "@/lib/review-store";
+import { rateLimit } from "@/lib/rate-limit";
 
 export type SubmitState = { ok: boolean; error?: string } | null;
 
 const clean = (v: FormDataEntryValue | null, max: number) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
 
 export async function submitReview(_prev: SubmitState, form: FormData): Promise<SubmitState> {
+  if (!rateLimit("review", 10, 10 * 60)) return { ok: false, error: "Bohat zyada koshishein — thodi der baad try karein." };
   const data = await verifyReviewToken(String(form.get("token") ?? ""));
   if (!data) return { ok: false, error: "Ye link sahi nahi ya expire ho chuka hai." };
 

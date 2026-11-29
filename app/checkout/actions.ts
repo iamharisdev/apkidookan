@@ -4,6 +4,7 @@ import { products } from "@/lib/products";
 import { store } from "@/lib/config";
 import { newOrderId, saveNewOrder } from "@/lib/order-store";
 import { sendNewOrderEmail } from "@/lib/mailer";
+import { rateLimit } from "@/lib/rate-limit";
 import type { Order, OrderItem, PayMethod } from "@/lib/orders";
 
 export type PlaceOrderInput = {
@@ -18,6 +19,10 @@ const s = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g
 
 export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResult> {
   if (input?.website) return { ok: false, error: "Order nahi ho saka." };
+  // Spam se bachao: ek IP se 10 minute mein 5 orders, sab mila kar 60
+  if (!rateLimit("order", 5, 10 * 60) || !rateLimit("order-all", 60, 10 * 60, "*")) {
+    return { ok: false, error: "Bohat zyada orders — thodi der baad try karein ya hum se rabta karein." };
+  }
 
   const name = s(input.name, 80);
   const phone = s(input.phone, 20).replace(/[\s-]/g, "");
