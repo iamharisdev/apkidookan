@@ -5,7 +5,8 @@ import { store } from "@/lib/config";
 
 type SP = { q?: string; cat?: string; wish?: string };
 
-export function generateMetadata({ searchParams }: { searchParams: SP }): Metadata {
+export async function generateMetadata({ searchParams: sp }: { searchParams: Promise<SP> }): Promise<Metadata> {
+  const searchParams = await sp;
   // Search / wishlist / purane ?cat= link — index na ho (duplicate content), asal page ki taraf canonical
   const filtered = !!(searchParams.q || searchParams.wish);
   return {

@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ADMIN_COOKIE, SESSION_SECONDS, adminPassword, appSecret, createSessionToken, hmac, safeEqual, verifySessionToken } from "@/lib/admin-auth";
 import { rateLimit, resetLimit } from "@/lib/rate-limit";
+import { isAdmin } from "@/lib/admin-guard";
 import { normalizeCatalog, saveCatalog } from "@/lib/catalog-store";
 import type { Catalog } from "@/lib/products";
 import { updateOrder } from "@/lib/order-store";
@@ -10,14 +11,14 @@ import type { OrderStatus } from "@/lib/orders";
 import { approveReview, createReviewToken, deleteApproved, removePending } from "@/lib/review-store";
 
 async function requireAdmin() {
-  if (!(await verifySessionToken(cookies().get(ADMIN_COOKIE)?.value))) throw new Error("Please log in.");
+  if (!(await isAdmin())) throw new Error("Please log in.");
 }
 
 export async function login(_prev: string | null, form: FormData): Promise<string | null> {
   const pw = adminPassword();
   if (!pw) return "ADMIN_PASSWORD env var is not set.";
   // Ek IP se 15 minute mein 5 ghalat koshishein, sab IPs mila kar 50 (password guess karne walon ke liye)
-  if (!rateLimit("login", 5, 15 * 60) || !rateLimit("login-all", 50, 15 * 60, "*")) {
+  if (!(await rateLimit("login", 5, 15 * 60)) || !(await rateLimit("login-all", 50, 15 * 60, "*"))) {
     return "Too many attempts. Please try again in 15 minutes.";
   }
   const given = String(form.get("password") ?? "").slice(0, 200);
@@ -27,8 +28,8 @@ export async function login(_prev: string | null, form: FormData): Promise<strin
     await new Promise((r) => setTimeout(r, 1000)); // brute-force ko dheema karo
     return "Wrong password.";
   }
-  resetLimit("login");
-  cookies().set(ADMIN_COOKIE, await createSessionToken(), {
+  await resetLimit("login");
+  (await cookies()).set(ADMIN_COOKIE, await createSessionToken(), {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
@@ -41,7 +42,7 @@ export async function login(_prev: string | null, form: FormData): Promise<strin
 }
 
 export async function logout() {
-  cookies().delete(ADMIN_COOKIE);
+  (await cookies()).delete(ADMIN_COOKIE);
   redirect("/admin/login");
 }
 

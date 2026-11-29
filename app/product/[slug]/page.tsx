@@ -17,8 +17,10 @@ export function generateStaticParams() {
   return products.map((p) => ({ slug: p.slug }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-  const p = getProduct(params.slug);
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const p = getProduct((await params).slug);
   if (!p) return { title: "Product not found" };
   const cat = getCategory(p.category);
   const off = p.oldPrice ? ` (${Math.round((1 - p.price / p.oldPrice) * 100)}% off)` : "";
@@ -38,8 +40,8 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   };
 }
 
-export default function ProductPage({ params }: { params: { slug: string } }) {
-  const p = getProduct(params.slug);
+export default async function ProductPage({ params }: Props) {
+  const p = getProduct((await params).slug);
   if (!p) notFound();
   const cat = getCategory(p.category);
   const related = products.filter((x) => x.category === p.category && x.id !== p.id).slice(0, 4);

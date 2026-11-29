@@ -1,12 +1,15 @@
 import { listOrderMonths, loadOrders } from "@/lib/order-store";
 import { mailConfigured } from "@/lib/mailer";
 import OrdersAdmin from "./OrdersAdmin";
+import { requireAdminPage } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
 
 const thisMonth = () => new Date().toISOString().slice(0, 7);
 
-export default async function AdminOrdersPage({ searchParams }: { searchParams: { month?: string; id?: string } }) {
+export default async function AdminOrdersPage({ searchParams: sp }: { searchParams: Promise<{ month?: string; id?: string }> }) {
+  const searchParams = await sp;
+  await requireAdminPage("/admin/orders" + (searchParams.id ? `?id=${searchParams.id}` : ""));
   try {
     const months = await listOrderMonths();
     // Email link (?id=AD-261128-XXXX) se seedha us order ka mahina khole

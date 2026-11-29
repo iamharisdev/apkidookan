@@ -2,10 +2,12 @@ import { loadAdminReviews } from "@/lib/review-store";
 import { storageMode } from "@/lib/repo-files";
 import { loadCatalog } from "@/lib/catalog-store";
 import ReviewsAdmin from "./ReviewsAdmin";
+import { requireAdminPage } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminReviewsPage() {
+  await requireAdminPage("/admin/reviews");
   try {
     const [{ pending, approved }, { catalog }] = await Promise.all([loadAdminReviews(), loadCatalog()]);
     const products = catalog.products.map((p) => ({ id: p.id, name: p.name, icon: p.icon }));

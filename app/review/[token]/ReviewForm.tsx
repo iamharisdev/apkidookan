@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState, useState } from "react";
+import { useFormStatus } from "react-dom";
 import { submitReview } from "../actions";
 
 const labels = ["", "Poor 😞", "Fair 😕", "Okay 🙂", "Good 😊", "Excellent! 🤩"];
@@ -14,7 +14,7 @@ function Submit() {
 type Props = { token: string; name: string; product: { name: string; icon: string; hue: number } | null; storeName: string };
 
 export default function ReviewForm({ token, name, product, storeName }: Props) {
-  const [state, action] = useFormState(submitReview, null);
+  const [state, action] = useActionState(submitReview, null);
   const [rating, setRating] = useState(0);
   const [hover, setHover] = useState(0);
   const [text, setText] = useState("");

@@ -20,7 +20,7 @@ const s = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g
 export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResult> {
   if (input?.website) return { ok: false, error: "Could not place the order." };
   // Spam se bachao: ek IP se 10 minute mein 5 orders, sab mila kar 60
-  if (!rateLimit("order", 5, 10 * 60) || !rateLimit("order-all", 60, 10 * 60, "*")) {
+  if (!(await rateLimit("order", 5, 10 * 60)) || !(await rateLimit("order-all", 60, 10 * 60, "*"))) {
     return { ok: false, error: "Too many orders — please try again later or contact us." };
   }
 
@@ -78,7 +78,7 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
 
   // Email fail ho to bhi order ho chuka hai — sirf log karo
   try {
-    const h = headers();
+    const h = await headers();
     const host = h.get("x-forwarded-host") || h.get("host") || "localhost:3000";
     const proto = h.get("x-forwarded-proto") || (host.startsWith("localhost") ? "http" : "https");
     await sendNewOrderEmail(order, `${proto}://${host}/admin/orders?id=${order.id}`);

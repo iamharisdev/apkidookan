@@ -37,7 +37,7 @@ export const viewport: Viewport = { themeColor: "#a85a20" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-PK" className={font.variable}>
+    <html lang="en-PK" className={font.variable} data-scroll-behavior="smooth">
       <body>
         <JsonLd data={storeJsonLd()} />
         <CartProvider>

@@ -44,7 +44,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     try { localStorage.setItem(KEY, JSON.stringify({ items, wishlist })); } catch {}
   }, [items, wishlist, loaded]);
 
-  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const flash = (t: Omit<Toast, "key">) => {
     clearTimeout(timer.current);
     setToast({ ...t, key: Date.now() });

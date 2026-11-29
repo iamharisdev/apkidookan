@@ -1,7 +1,7 @@
 "use client";
-import { Suspense } from "react";
+import { Suspense, useActionState } from "react";
 import { useSearchParams } from "next/navigation";
-import { useFormState, useFormStatus } from "react-dom";
+import { useFormStatus } from "react-dom";
 import { login } from "../actions";
 
 function Submit() {
@@ -11,7 +11,7 @@ function Submit() {
 
 function LoginForm() {
   const next = useSearchParams().get("next") ?? "";
-  const [error, action] = useFormState(login, null);
+  const [error, action] = useActionState(login, null);
   return (
     <div className="container-x flex justify-center py-16">
       <form action={action} className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-6 shadow-sm">

@@ -21,8 +21,9 @@ function Message({ icon, title, text }: { icon: string; title: string; text: str
   );
 }
 
-export default async function ReviewPage({ params }: { params: { token: string } }) {
-  const data = await verifyReviewToken(decodeURIComponent(params.token));
+export default async function ReviewPage({ params }: { params: Promise<{ token: string }> }) {
+  const { token } = await params;
+  const data = await verifyReviewToken(decodeURIComponent(token));
   if (!data) return <Message icon="🔒" title="Invalid link" text="This review link is invalid or has expired. Please ask the store for a new link." />;
 
   let used = false;
@@ -30,5 +31,5 @@ export default async function ReviewPage({ params }: { params: { token: string }
   if (used) return <Message icon="✅" title="Review already received" text="A review has already been submitted with this link. Thank you!" />;
 
   const p = data.p ? products.find((x) => x.id === data.p) : undefined;
-  return <ReviewForm token={params.token} name={data.n} product={p ? { name: p.name, icon: p.icon, hue: p.hue } : null} storeName={store.name} />;
+  return <ReviewForm token={token} name={data.n} product={p ? { name: p.name, icon: p.icon, hue: p.hue } : null} storeName={store.name} />;
 }

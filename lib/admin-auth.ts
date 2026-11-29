@@ -2,7 +2,8 @@
 // Koi database nahi — password badlo to purane sab session khud khatam.
 // Edge (middleware) aur Node (server actions) dono mein chalta hai (Web Crypto).
 
-export const ADMIN_COOKIE = "dukaan_admin";
+// Production mein "__Host-" — browser sirf isi domain + HTTPS par rakhta hai, subdomain se badli nahi ja sakti
+export const ADMIN_COOKIE = process.env.NODE_ENV === "production" ? "__Host-dukaan_admin" : "dukaan_admin";
 export const SESSION_SECONDS = 60 * 60 * 24 * 7; // 7 din
 
 const enc = new TextEncoder();

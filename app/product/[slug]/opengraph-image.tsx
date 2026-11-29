@@ -10,8 +10,8 @@ export function generateStaticParams() {
   return products.map((p) => ({ slug: p.slug }));
 }
 
-export default function Image({ params }: { params: { slug: string } }) {
-  const p = getProduct(params.slug);
+export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
+  const p = getProduct((await params).slug);
   if (!p) return ogCard({ title: "Product" });
   const off = p.oldPrice ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
   return ogCard({

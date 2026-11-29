@@ -32,7 +32,8 @@ function gh() {
 
 export const storageMode = () => (gh() ? "github" : "local") as "github" | "local";
 
-const localPath = (file: string, branch: Branch) => path.join(process.cwd(), branch === "data" ? ".data" : "", file);
+// Local files sirf dev mode mein (production GitHub use karta hai) — bundler poora project server mein na daale
+const localPath = (file: string, branch: Branch) => path.join(/*turbopackIgnore: true*/ process.cwd(), branch === "data" ? ".data" : "", file);
 
 export async function readRepoFile(file: string, branch: Branch): Promise<RepoFile> {
   const g = gh();

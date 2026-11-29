@@ -11,8 +11,10 @@ export function generateStaticParams() {
   return categories.map((c) => ({ id: c.id }));
 }
 
-export function generateMetadata({ params }: { params: { id: string } }): Metadata {
-  const c = getCategory(params.id);
+type Props = { params: Promise<{ id: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const c = getCategory((await params).id);
   if (!c) return { title: "Category not found" };
   const count = products.filter((p) => p.category === c.id).length;
   const title = `${c.name} — Online in Lahore & Pakistan`;
@@ -25,8 +27,8 @@ export function generateMetadata({ params }: { params: { id: string } }): Metada
   };
 }
 
-export default function CategoryPage({ params }: { params: { id: string } }) {
-  const c = getCategory(params.id);
+export default async function CategoryPage({ params }: Props) {
+  const c = getCategory((await params).id);
   if (!c) notFound();
   const list = products.filter((p) => p.category === c.id);
   return (

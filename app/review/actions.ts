@@ -7,7 +7,7 @@ export type SubmitState = { ok: boolean; error?: string } | null;
 const clean = (v: FormDataEntryValue | null, max: number) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
 
 export async function submitReview(_prev: SubmitState, form: FormData): Promise<SubmitState> {
-  if (!rateLimit("review", 10, 10 * 60)) return { ok: false, error: "Too many attempts — please try again later." };
+  if (!(await rateLimit("review", 10, 10 * 60))) return { ok: false, error: "Too many attempts — please try again later." };
   const data = await verifyReviewToken(String(form.get("token") ?? ""));
   if (!data) return { ok: false, error: "This link is invalid or has expired." };
 

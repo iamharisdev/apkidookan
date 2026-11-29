@@ -5,13 +5,14 @@ import { headers } from "next/headers";
 type Hit = { count: number; reset: number };
 const buckets = new Map<string, Hit>();
 
-export function clientIp() {
-  const h = headers();
+export async function clientIp() {
+  const h = await headers();
   return (h.get("x-real-ip") || h.get("x-forwarded-for")?.split(",")[0] || "unknown").trim();
 }
 
 /** true = ijazat hai. `limit` koshishein har `windowSec` second mein. */
-export function rateLimit(name: string, limit: number, windowSec: number, ip = clientIp()) {
+export async function rateLimit(name: string, limit: number, windowSec: number, ipOverride?: string) {
+  const ip = ipOverride ?? (await clientIp());
   const now = Date.now();
   const key = `${name}:${ip}`;
   const hit = buckets.get(key);
@@ -27,6 +28,6 @@ export function rateLimit(name: string, limit: number, windowSec: number, ip = c
   return true;
 }
 
-export function resetLimit(name: string, ip = clientIp()) {
-  buckets.delete(`${name}:${ip}`);
+export async function resetLimit(name: string) {
+  buckets.delete(`${name}:${await clientIp()}`);
 }

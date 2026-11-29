@@ -1,10 +1,12 @@
 import { loadCatalog } from "@/lib/catalog-store";
 import AdminClient from "./AdminClient";
+import { requireAdminPage } from "@/lib/admin-guard";
 
 // Hamesha latest data (GitHub / file) se padho, build-time copy se nahi
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
+  await requireAdminPage("/admin");
   try {
     const { catalog, version, mode } = await loadCatalog();
     return <AdminClient initial={catalog} initialVersion={version} mode={mode} />;
