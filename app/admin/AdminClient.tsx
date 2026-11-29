@@ -102,7 +102,20 @@ export default function AdminClient({ initial, initialVersion, mode }: Props) {
         <button className="btn-outline" onClick={() => setShowCats(!showCats)}>Categories</button>
       </div>
 
-      {showCats && <CategoryEditor categories={categories} products={products} onChange={(categories) => setCatalog((c) => ({ ...c, categories }))} />}
+      {showCats && (
+        <CategoryEditor categories={categories} products={products}
+          onChange={(categories) => setCatalog((c) => ({ ...c, categories }))}
+          onDelete={(id, moveTo) => {
+            // Category hatao; products ya to doosri category mein, ya saath hi delete
+            setCatalog((c) => ({
+              categories: c.categories.filter((x) => x.id !== id),
+              products: moveTo
+                ? c.products.map((p) => (p.category === id ? { ...p, category: moveTo } : p))
+                : c.products.filter((p) => p.category !== id),
+            }));
+            if (cat === id) setCat("");
+          }} />
+      )}
 
       <p className="mb-2 text-sm text-stone-500">🎯 In banner: {products.filter((p) => p.banner).length} · {list.length} products {mode === "local" && "· local dev mode (saves to file)"}</p>
       <div className="divide-y rounded-2xl bg-white shadow-sm">
@@ -205,29 +218,68 @@ function ProductEditor({ p, categories, onChange }: { p: Product; categories: Ca
   );
 }
 
-function CategoryEditor({ categories, products, onChange }: { categories: CategoryInfo[]; products: Product[]; onChange: (c: CategoryInfo[]) => void }) {
+function CategoryEditor({ categories, products, onChange, onDelete }: {
+  categories: CategoryInfo[];
+  products: Product[];
+  onChange: (c: CategoryInfo[]) => void;
+  onDelete: (id: string, moveTo: string | null) => void;
+}) {
   const [name, setName] = useState("");
   const [icon, setIcon] = useState("📦");
+  const [deleting, setDeleting] = useState<string | null>(null); // jis category ka delete panel khula hai
+  const [moveTo, setMoveTo] = useState("");
+
   const addCat = () => {
     const id = slugify(name);
     if (!id || categories.some((c) => c.id === id)) return alert("Name is empty or already exists.");
     onChange([...categories, { id, name: name.trim(), icon }]);
     setName("");
   };
+
+  const startDelete = (c: CategoryInfo, count: number) => {
+    if (categories.length === 1) return alert("You can't delete the last category — every product needs one. Add another category first.");
+    if (count === 0) {
+      if (confirm(`Delete category "${c.name}"?`)) onDelete(c.id, null);
+      return;
+    }
+    setDeleting(c.id);
+    setMoveTo(categories.find((x) => x.id !== c.id)!.id);
+  };
+
   return (
     <div className="mb-6 rounded-2xl bg-white p-4 shadow-sm">
       <h2 className="mb-3 font-bold">Categories</h2>
       <div className="space-y-2">
         {categories.map((c, i) => {
           const count = products.filter((p) => p.category === c.id).length;
+          const others = categories.filter((x) => x.id !== c.id);
           return (
-            <div key={c.id} className="flex items-center gap-2">
-              <input className="input w-16" value={c.icon} onChange={(e) => onChange(categories.map((x, j) => (j === i ? { ...x, icon: e.target.value } : x)))} />
-              <input className="input max-w-xs" value={c.name} onChange={(e) => onChange(categories.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
-              <span className="text-xs text-stone-500">{count} products</span>
-              <button className="px-2 text-red-600 disabled:opacity-30" disabled={count > 0 || categories.length === 1}
-                title={count > 0 ? "Remove this category's products first" : "Delete"}
-                onClick={() => onChange(categories.filter((_, j) => j !== i))}>🗑</button>
+            <div key={c.id}>
+              <div className="flex items-center gap-2">
+                <input className="input w-16" value={c.icon} onChange={(e) => onChange(categories.map((x, j) => (j === i ? { ...x, icon: e.target.value } : x)))} />
+                <input className="input max-w-xs" value={c.name} onChange={(e) => onChange(categories.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
+                <span className="text-xs text-stone-500">{count} products</span>
+                <button className="px-2 text-red-600 hover:text-red-800" title="Delete category" aria-label={`Delete ${c.name}`} onClick={() => startDelete(c, count)}>🗑</button>
+              </div>
+              {deleting === c.id && (
+                <div className="mt-2 animate-fade-up rounded-xl border border-red-200 bg-red-50 p-3 text-sm">
+                  <p className="font-semibold text-red-800">&ldquo;{c.name}&rdquo; has {count} product{count > 1 ? "s" : ""}. What should happen to {count > 1 ? "them" : "it"}?</p>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <span>Move to</span>
+                    <select className="input w-auto py-1.5" value={moveTo} onChange={(e) => setMoveTo(e.target.value)}>
+                      {others.map((x) => <option key={x.id} value={x.id}>{x.icon} {x.name}</option>)}
+                    </select>
+                    <button className="btn-primary py-1.5" onClick={() => { onDelete(c.id, moveTo); setDeleting(null); }}>Move & delete category</button>
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <button className="btn border border-red-300 bg-white py-1.5 text-red-700 hover:bg-red-100"
+                      onClick={() => { if (confirm(`Delete "${c.name}" AND its ${count} product${count > 1 ? "s" : ""}? This can't be undone after you publish.`)) { onDelete(c.id, null); setDeleting(null); } }}>
+                      Delete category and its products
+                    </button>
+                    <button className="btn py-1.5 text-stone-600 hover:bg-stone-100" onClick={() => setDeleting(null)}>Cancel</button>
+                  </div>
+                </div>
+              )}
             </div>
           );
         })}
