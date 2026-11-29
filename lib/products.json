@@ -1,21 +1,6 @@
 {
   "categories": [
     {
-      "id": "furniture",
-      "name": "Furniture",
-      "icon": "🪑"
-    },
-    {
-      "id": "decor",
-      "name": "Wood Decor",
-      "icon": "🪵"
-    },
-    {
-      "id": "kitchen",
-      "name": "Kitchen",
-      "icon": "🥄"
-    },
-    {
       "id": "lighting",
       "name": "Lighting",
       "icon": "💡"
@@ -24,194 +9,18 @@
       "id": "wiring",
       "name": "Wiring & Switches",
       "icon": "🔌"
-    },
-    {
-      "id": "appliances",
-      "name": "Appliances",
-      "icon": "🔋"
     }
   ],
   "products": [
     {
-      "name": "Sheesham Coffee Table",
-      "category": "furniture",
-      "price": 18500,
-      "oldPrice": 22000,
-      "rating": 4.7,
-      "reviews": 84,
-      "stock": 12,
-      "featured": true,
-      "hue": 25,
-      "icon": "🪑",
-      "description": "Solid sheesham wood coffee table with a hand-rubbed oil finish. Sturdy, timeless, and built to last for years.",
-      "specs": {
-        "Material": "Sheesham wood",
-        "Size": "36 x 20 x 18 in",
-        "Finish": "Natural oil",
-        "Warranty": "1 year"
-      },
-      "id": "1",
-      "slug": "sheesham-coffee-table",
-      "banner": true
-    },
-    {
-      "name": "Wooden Bookshelf (5 Tier)",
-      "category": "furniture",
-      "price": 14200,
-      "rating": 4.5,
-      "reviews": 52,
-      "stock": 8,
-      "hue": 30,
-      "icon": "📚",
-      "description": "Five-tier open bookshelf in kikar wood. Fits books, plants and decor in any room.",
-      "specs": {
-        "Material": "Kikar wood",
-        "Height": "60 in",
-        "Shelves": "5",
-        "Warranty": "1 year"
-      },
-      "id": "2",
-      "slug": "wooden-bookshelf-5-tier"
-    },
-    {
-      "name": "Study Chair – Walnut",
-      "category": "furniture",
-      "price": 7900,
-      "oldPrice": 9500,
-      "rating": 4.3,
-      "reviews": 31,
-      "stock": 20,
-      "hue": 20,
-      "icon": "🪑",
-      "description": "Comfortable study chair with a curved backrest and walnut stain.",
-      "specs": {
-        "Material": "Deodar wood",
-        "Finish": "Walnut stain",
-        "Max load": "120 kg"
-      },
-      "id": "3",
-      "slug": "study-chair-walnut"
-    },
-    {
-      "name": "Carved Wall Mirror Frame",
-      "category": "decor",
-      "price": 6500,
-      "rating": 4.8,
-      "reviews": 46,
-      "stock": 15,
-      "featured": true,
-      "hue": 35,
-      "icon": "🪞",
-      "description": "Hand-carved wooden frame with a premium mirror. A statement piece for your entryway.",
-      "specs": {
-        "Size": "24 x 36 in",
-        "Material": "Sheesham",
-        "Style": "Hand-carved"
-      },
-      "id": "4",
-      "slug": "carved-wall-mirror-frame"
-    },
-    {
-      "name": "Floating Wall Shelves (Set of 3)",
-      "category": "decor",
-      "price": 3200,
-      "rating": 4.4,
-      "reviews": 112,
-      "stock": 40,
-      "hue": 28,
-      "icon": "🪵",
-      "description": "Minimal floating shelves with hidden brackets. Easy to install.",
-      "specs": {
-        "Pieces": "3",
-        "Lengths": "12/16/20 in",
-        "Max load": "8 kg each"
-      },
-      "id": "5",
-      "slug": "floating-wall-shelves-set-of-3"
-    },
-    {
-      "name": "Wooden Wall Clock",
-      "category": "decor",
-      "price": 2800,
-      "oldPrice": 3500,
-      "rating": 4.2,
-      "reviews": 27,
-      "stock": 25,
-      "hue": 40,
-      "icon": "🕰️",
-      "description": "Silent-sweep wall clock with a solid wood face.",
-      "specs": {
-        "Diameter": "12 in",
-        "Movement": "Silent quartz",
-        "Battery": "1x AA"
-      },
-      "id": "6",
-      "slug": "wooden-wall-clock"
-    },
-    {
-      "name": "Olive Wood Cutting Board",
-      "category": "kitchen",
-      "price": 2400,
-      "rating": 4.9,
-      "reviews": 203,
-      "stock": 60,
-      "featured": true,
-      "hue": 45,
-      "icon": "🔪",
-      "description": "Thick cutting board with juice groove. Food-safe finish.",
-      "specs": {
-        "Size": "16 x 10 in",
-        "Thickness": "1 in",
-        "Finish": "Food-safe oil"
-      },
-      "id": "7",
-      "slug": "olive-wood-cutting-board"
-    },
-    {
-      "name": "Wooden Spoon Set (6 pcs)",
-      "category": "kitchen",
-      "price": 1200,
-      "rating": 4.6,
-      "reviews": 158,
-      "stock": 80,
-      "hue": 38,
-      "icon": "🥄",
-      "description": "Six handcrafted spoons and spatulas for daily cooking.",
-      "specs": {
-        "Pieces": "6",
-        "Material": "Beech wood"
-      },
-      "id": "8",
-      "slug": "wooden-spoon-set-6-pcs"
-    },
-    {
-      "name": "Spice Rack Organizer",
-      "category": "kitchen",
-      "price": 1900,
-      "rating": 4.1,
-      "reviews": 19,
-      "stock": 0,
-      "hue": 33,
-      "icon": "🧂",
-      "description": "Two-tier wall or countertop spice rack.",
-      "specs": {
-        "Tiers": "2",
-        "Jars": "Not included"
-      },
-      "id": "9",
-      "slug": "spice-rack-organizer"
-    },
-    {
+      "id": "10",
+      "slug": "led-bulb-12w-pack-of-4",
       "name": "LED Bulb 12W (Pack of 4)",
       "category": "lighting",
       "price": 1600,
-      "oldPrice": 2000,
       "rating": 4.5,
       "reviews": 340,
       "stock": 150,
-      "featured": true,
-      "hue": 50,
-      "icon": "💡",
       "description": "Energy-saving 12W LED bulbs, cool daylight, E27 base.",
       "specs": {
         "Wattage": "12W",
@@ -219,154 +28,119 @@
         "Base": "E27",
         "Life": "25,000 hrs"
       },
-      "id": "10",
-      "slug": "led-bulb-12w-pack-of-4",
+      "hue": 50,
+      "icon": "💡",
+      "oldPrice": 2000,
+      "featured": true,
       "banner": true
     },
     {
+      "id": "11",
+      "slug": "wooden-pendant-lamp",
       "name": "Wooden Pendant Lamp",
       "category": "lighting",
       "price": 5400,
       "rating": 4.7,
       "reviews": 38,
       "stock": 10,
-      "hue": 42,
-      "icon": "🏮",
       "description": "Where wood meets light — a slatted wooden pendant for dining areas.",
       "specs": {
         "Material": "Pine + steel",
         "Cable": "1 m",
         "Bulb": "E27 (not incl.)"
       },
-      "id": "11",
-      "slug": "wooden-pendant-lamp"
+      "hue": 42,
+      "icon": "🏮"
     },
     {
+      "id": "12",
+      "slug": "solar-garden-light-set-of-2",
       "name": "Solar Garden Light (Set of 2)",
       "category": "lighting",
       "price": 3100,
       "rating": 4,
       "reviews": 65,
       "stock": 30,
-      "hue": 55,
-      "icon": "🌞",
       "description": "Waterproof solar lights with motion sensor.",
       "specs": {
         "Battery": "Li-ion 1200mAh",
         "Rating": "IP65"
       },
-      "id": "12",
-      "slug": "solar-garden-light-set-of-2"
+      "hue": 55,
+      "icon": "🌞"
     },
     {
+      "id": "13",
+      "slug": "copper-wire-7-29-90-m",
       "name": "Copper Wire 7/29 (90 m)",
       "category": "wiring",
       "price": 12500,
       "rating": 4.6,
       "reviews": 74,
       "stock": 18,
-      "hue": 15,
-      "icon": "🧵",
       "description": "Pure copper house wiring coil, PVC insulated.",
       "specs": {
         "Size": "7/29",
         "Length": "90 m",
         "Conductor": "Copper"
       },
-      "id": "13",
-      "slug": "copper-wire-7-29-90-m"
+      "hue": 15,
+      "icon": "🧵"
     },
     {
+      "id": "14",
+      "slug": "modular-switch-board-4-1",
       "name": "Modular Switch Board 4+1",
       "category": "wiring",
       "price": 950,
       "rating": 4.3,
       "reviews": 120,
       "stock": 200,
-      "hue": 210,
-      "icon": "🔘",
       "description": "Four switches + one socket, fire-retardant polycarbonate.",
       "specs": {
         "Gang": "4+1",
         "Rating": "10A / 250V"
       },
-      "id": "14",
-      "slug": "modular-switch-board-4-1"
+      "hue": 210,
+      "icon": "🔘"
     },
     {
+      "id": "15",
+      "slug": "circuit-breaker-32a",
       "name": "Circuit Breaker 32A",
       "category": "wiring",
       "price": 1350,
       "rating": 4.7,
       "reviews": 89,
       "stock": 70,
-      "featured": true,
-      "hue": 220,
-      "icon": "⚡",
       "description": "Single pole MCB for overload and short-circuit protection.",
       "specs": {
         "Rating": "32A",
         "Poles": "1",
         "Curve": "C"
       },
-      "id": "15",
-      "slug": "circuit-breaker-32a"
+      "hue": 220,
+      "icon": "⚡",
+      "featured": true
     },
     {
+      "id": "16",
+      "slug": "extension-board-6-way",
       "name": "Extension Board 6-Way",
       "category": "wiring",
       "price": 1800,
-      "oldPrice": 2200,
       "rating": 4.4,
       "reviews": 210,
       "stock": 90,
-      "hue": 200,
-      "icon": "🔌",
       "description": "Six universal sockets with surge protection and 3 m cord.",
       "specs": {
         "Sockets": "6",
         "Cord": "3 m",
         "Surge": "Yes"
       },
-      "id": "16",
-      "slug": "extension-board-6-way"
-    },
-    {
-      "name": "Ceiling Fan 56\" (Energy Saver)",
-      "category": "appliances",
-      "price": 16900,
-      "rating": 4.5,
-      "reviews": 98,
-      "stock": 14,
-      "featured": true,
-      "hue": 190,
-      "icon": "🌀",
-      "description": "DC inverter ceiling fan, works on UPS and solar, with remote.",
-      "specs": {
-        "Size": "56 in",
-        "Motor": "DC inverter",
-        "Power": "45W"
-      },
-      "id": "17",
-      "slug": "ceiling-fan-56-energy-saver",
-      "banner": true
-    },
-    {
-      "name": "Electric Kettle 1.8L",
-      "category": "appliances",
-      "price": 3900,
-      "rating": 4.2,
-      "reviews": 56,
-      "stock": 22,
-      "hue": 180,
-      "icon": "🫖",
-      "description": "Stainless steel kettle with auto shut-off.",
-      "specs": {
-        "Capacity": "1.8 L",
-        "Power": "1500W"
-      },
-      "id": "18",
-      "slug": "electric-kettle-1-8l"
+      "hue": 200,
+      "icon": "🔌",
+      "oldPrice": 2200
     }
   ]
 }
