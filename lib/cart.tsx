@@ -59,7 +59,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (ex) return prev.map((i) => (i.id === id ? { ...i, qty: Math.min(i.qty + qty, p.stock) } : i));
       return [...prev, { id, qty: Math.min(qty, p.stock) }];
     });
-    flash({ msg: "Cart mein add ho gaya", productId: id, action: "cart" });
+    flash({ msg: "Added to cart", productId: id, action: "cart" });
   };
   const setQty = (id: string, qty: number) => {
     const p = products.find((x) => x.id === id);
@@ -71,7 +71,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const toggleWish = (id: string) => {
     const has = wishlist.includes(id);
     setWishlist((w) => (w.includes(id) ? w.filter((x) => x !== id) : [...w, id]));
-    flash({ msg: has ? "Wishlist se hata diya" : "Wishlist mein add ho gaya ❤️", productId: id });
+    flash({ msg: has ? "Removed from wishlist" : "Added to wishlist ❤️", productId: id });
   };
 
   const count = items.reduce((s, i) => s + i.qty, 0);

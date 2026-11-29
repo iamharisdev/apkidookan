@@ -11,26 +11,26 @@ export const contactLine = () =>
 
 // ---------- FAQ (FAQ page, schema aur llms.txt teeno yehi use karte hain) ----------
 export const faqs: { q: string; a: string }[] = [
-  { q: `${store.name} kya bechta hai?`, a: `${store.name} Lahore ka online store hai: solid wood furniture, wood decor, kitchen ka saman, LED lighting, wiring & switches aur home appliances.` },
-  { q: "Kya aap poore Pakistan mein delivery karte hain?", a: `Ji haan, ${store.areaServed} bhar mein delivery hoti hai. Aam taur par ${store.deliveryDays} working days lagte hain.` },
-  { q: "Delivery charges kitne hain?", a: `${formatPrice(store.freeShippingOver)} se zyada ke order par delivery free hai. Is se kam par ${formatPrice(store.shippingFee)} delivery charge lagta hai.` },
-  { q: "Kya Cash on Delivery (COD) available hai?", a: "Ji haan, Cash on Delivery available hai — saman milne par payment karein. JazzCash / Easypaisa aur card ke liye order ke baad hum WhatsApp par details bhejte hain." },
-  { q: "Wapsi (return) ki policy kya hai?", a: `Saman milne ke ${store.returnDays} din ke andar wapsi ho sakti hai, agar saman istemal na hua ho aur asli halat mein ho. Rabta karein: ${contactLine()}.` },
-  { q: "Order kaise confirm hota hai?", a: "Order place karne ke baad aap ko Order ID milta hai. Hum call ya WhatsApp par order confirm karte hain, phir dispatch kar ke courier tracking number bhejte hain." },
-  { q: `${store.name} se rabta kaise karein?`, a: `${contactLine()}, pata: ${fullAddress}.` },
+  { q: `What does ${store.name} sell?`, a: `${store.name} is an online store in Lahore selling solid wood furniture, wood decor, kitchen items, LED lighting, wiring & switches and home appliances.` },
+  { q: "Do you deliver all over Pakistan?", a: `Yes, we deliver all over ${store.areaServed}. Delivery usually takes ${store.deliveryDays} working days.` },
+  { q: "How much is delivery?", a: `Delivery is free on orders over ${formatPrice(store.freeShippingOver)}. Below that, the delivery charge is ${formatPrice(store.shippingFee)}.` },
+  { q: "Is Cash on Delivery (COD) available?", a: "Yes, Cash on Delivery is available — pay when you receive your order. For JazzCash / Easypaisa or card, we send payment details on WhatsApp after you order." },
+  { q: "What is your return policy?", a: `You can return items within ${store.returnDays} days of delivery, as long as they are unused and in original condition. Contact us: ${contactLine()}.` },
+  { q: "How is my order confirmed?", a: "After you place an order you get an Order ID. We confirm the order by call or WhatsApp, then ship it and send you the courier tracking number." },
+  { q: `How can I contact ${store.name}?`, a: `${contactLine()}, address: ${fullAddress}.` },
 ];
 
 // ---------- Category pages ka text (Google + AI ke liye asal maloomat) ----------
 const catText: Record<string, string> = {
-  furniture: "Sheesham, kikar aur deodar lakdi ka mazboot furniture — coffee tables, bookshelves, chairs. Lahore ke karigaron ka bana hua.",
-  decor: "Wood decor — carved mirror frames, floating shelves, wall clocks. Ghar ko classic aur warm look dein.",
-  kitchen: "Lakdi ke kitchen items — olive wood cutting boards, wooden spoon sets, spice racks. Food-safe finish.",
-  lighting: "Energy saving LED bulbs, wooden pendant lamps aur solar garden lights.",
-  wiring: "Copper wire, modular switch boards, circuit breakers (MCB) aur extension boards — ghar ki wiring ke liye.",
-  appliances: "DC inverter ceiling fans (UPS / solar par chalte hain), electric kettles aur ghar ke appliances.",
+  furniture: "Sturdy furniture in sheesham, kikar and deodar wood — coffee tables, bookshelves and chairs, made by craftsmen in Lahore.",
+  decor: "Wood decor — carved mirror frames, floating shelves and wall clocks for a classic, warm look at home.",
+  kitchen: "Wooden kitchen items — olive wood cutting boards, wooden spoon sets and spice racks with a food-safe finish.",
+  lighting: "Energy-saving LED bulbs, wooden pendant lamps and solar garden lights.",
+  wiring: "Copper wire, modular switch boards, circuit breakers (MCB) and extension boards for home wiring.",
+  appliances: "DC inverter ceiling fans (run on UPS / solar), electric kettles and home appliances.",
 };
 export const categoryDescription = (c: CategoryInfo) =>
-  catText[c.id] ?? `${c.name} — ${store.name} par behtareen qeemat, poore Pakistan mein delivery aur Cash on Delivery.`;
+  catText[c.id] ?? `${c.name} at great prices from ${store.name}, with delivery all over Pakistan and Cash on Delivery.`;
 
 // ---------- JSON-LD ----------
 const postalAddress = {

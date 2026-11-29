@@ -14,7 +14,7 @@ export default function CartPage() {
     return (
       <div className="container-x py-20 text-center">
         <p className="text-6xl">🛒</p>
-        <h1 className="mt-4 text-2xl font-bold">Aapka cart khaali hai</h1>
+        <h1 className="mt-4 text-2xl font-bold">Your cart is empty</h1>
         <Link href="/shop" className="btn-primary mt-6">Continue shopping</Link>
       </div>
     );

@@ -3,7 +3,7 @@ import { store } from "@/lib/config";
 
 export const metadata: Metadata = {
   title: "Contact — email, address",
-  description: `${store.name} se rabta: ${store.phone ? `WhatsApp / phone ${store.phone}, ` : ""}email ${store.email}. ${store.address.street}, ${store.address.city}.`,
+  description: `Contact ${store.name}: ${store.phone ? `WhatsApp / phone ${store.phone}, ` : ""}email ${store.email}. ${store.address.street}, ${store.address.city}.`,
   alternates: { canonical: "/contact" },
   openGraph: { images: ["/opengraph-image"], url: "/contact" },
 };

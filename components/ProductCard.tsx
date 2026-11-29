@@ -27,10 +27,10 @@ export default function ProductCard({ p }: { p: Product }) {
     <div className="group relative flex flex-col overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-soft transition duration-300 hover:-translate-y-1.5 hover:border-brand-200 hover:shadow-lift">
       <div className="absolute left-2.5 top-2.5 z-10 flex flex-col gap-1">
         {off > 0 && <span className="rounded-full bg-gradient-to-r from-red-500 to-rose-600 px-2.5 py-0.5 text-xs font-bold text-white shadow">-{off}%</span>}
-        {low && <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">Sirf {p.stock} baqi</span>}
+        {low && <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">Only {p.stock} left</span>}
         {p.featured && !off && <span className="rounded-full bg-brand-900/80 px-2.5 py-0.5 text-[11px] font-semibold text-white">⭐ Bestseller</span>}
       </div>
-      <button onClick={() => toggleWish(p.id)} aria-label={wished ? "Wishlist se hatayein" : "Wishlist mein dalein"}
+      <button onClick={() => toggleWish(p.id)} aria-label={wished ? "Remove from wishlist" : "Add to wishlist"}
         className="absolute right-2.5 top-2.5 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 shadow backdrop-blur transition hover:scale-110">
         <span key={String(wished)} className="animate-pop">{wished ? "❤️" : "🤍"}</span>
       </button>
@@ -43,7 +43,7 @@ export default function ProductCard({ p }: { p: Product }) {
         {!out && (
           <button onClick={addToCart}
             className="absolute inset-x-3 bottom-3 translate-y-[150%] rounded-xl bg-white/95 py-2 text-sm font-semibold text-brand-800 shadow-lg backdrop-blur transition duration-300 hover:bg-brand-600 hover:text-white group-hover:translate-y-0 max-md:hidden">
-            {added ? "✓ Add ho gaya" : "+ Quick add"}
+            {added ? "✓ Added" : "+ Quick add"}
           </button>
         )}
       </div>
@@ -56,7 +56,7 @@ export default function ProductCard({ p }: { p: Product }) {
           {p.oldPrice && <span className="text-xs text-stone-400 line-through">{formatPrice(p.oldPrice)}</span>}
         </div>
         <button onClick={addToCart} disabled={out} className={`btn mt-1 w-full py-2 md:hidden ${added ? "bg-green-600 text-white" : "bg-brand-600 text-white"}`}>
-          {out ? "Out of stock" : added ? "✓ Add ho gaya" : "Add to cart"}
+          {out ? "Out of stock" : added ? "✓ Added" : "Add to cart"}
         </button>
       </div>
     </div>

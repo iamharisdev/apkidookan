@@ -13,13 +13,13 @@ export class ConflictError extends Error {}
 function gh() {
   const token = process.env.GITHUB_TOKEN;
   if (!token) {
-    if (process.env.NODE_ENV === "production") throw new Error("GITHUB_TOKEN set nahi hai — production mein save karne ke liye zaroori hai.");
+    if (process.env.NODE_ENV === "production") throw new Error("GITHUB_TOKEN is not set — it is required to save in production.");
     return null;
   }
   const repo =
     process.env.GITHUB_REPO ||
     (process.env.VERCEL_GIT_REPO_OWNER && process.env.VERCEL_GIT_REPO_SLUG ? `${process.env.VERCEL_GIT_REPO_OWNER}/${process.env.VERCEL_GIT_REPO_SLUG}` : "");
-  if (!repo) throw new Error("GITHUB_REPO env var set karein (jaise: username/apkidookan)");
+  if (!repo) throw new Error("Set the GITHUB_REPO env var (e.g. username/apkidookan)");
   return {
     api: `https://api.github.com/repos/${repo}`,
     branches: {
@@ -45,7 +45,7 @@ export async function readRepoFile(file: string, branch: Branch): Promise<RepoFi
   }
   const res = await fetch(`${g.api}/contents/${file}?ref=${encodeURIComponent(g.branches[branch])}`, { headers: g.headers, cache: "no-store" });
   if (res.status === 404) return { text: null, sha: "" }; // file (ya data branch) abhi nahi bani
-  if (!res.ok) throw new Error(`GitHub se ${file} nahi mili (${res.status}). GITHUB_TOKEN / GITHUB_REPO check karein.`);
+  if (!res.ok) throw new Error(`Could not read ${file} from GitHub (${res.status}). Check GITHUB_TOKEN / GITHUB_REPO.`);
   const j = await res.json();
   return { text: Buffer.from(j.content, "base64").toString("utf8"), sha: j.sha };
 }
@@ -58,7 +58,7 @@ export async function listRepoDir(dir: string, branch: Branch): Promise<string[]
   }
   const res = await fetch(`${g.api}/contents/${dir}?ref=${encodeURIComponent(g.branches[branch])}`, { headers: g.headers, cache: "no-store" });
   if (res.status === 404) return [];
-  if (!res.ok) throw new Error(`GitHub folder ${dir} nahi mila (${res.status}).`);
+  if (!res.ok) throw new Error(`GitHub folder ${dir} not found (${res.status}).`);
   return ((await res.json()) as { name: string; type: string }[]).filter((x) => x.type === "file").map((x) => x.name);
 }
 
@@ -67,14 +67,14 @@ async function ensureBranch(g: NonNullable<ReturnType<typeof gh>>, branch: Branc
   const has = await fetch(`${g.api}/git/ref/heads/${encodeURIComponent(name)}`, { headers: g.headers, cache: "no-store" });
   if (has.ok) return;
   const base = await fetch(`${g.api}/git/ref/heads/${encodeURIComponent(g.branches.main)}`, { headers: g.headers, cache: "no-store" });
-  if (!base.ok) throw new Error(`Main branch nahi mili (${base.status}).`);
+  if (!base.ok) throw new Error(`Main branch not found (${base.status}).`);
   const { object } = await base.json();
   const res = await fetch(`${g.api}/git/refs`, {
     method: "POST",
     headers: { ...g.headers, "Content-Type": "application/json" },
     body: JSON.stringify({ ref: `refs/heads/${name}`, sha: object.sha }),
   });
-  if (!res.ok && res.status !== 422) throw new Error(`"${name}" branch nahi ban saki (${res.status}).`);
+  if (!res.ok && res.status !== 422) throw new Error(`Could not create "${name}" branch (${res.status}).`);
 }
 
 /** sha = jo version padha tha ("" = nayi file). Beech mein kisi ne badal di ho to ConflictError. */
@@ -93,7 +93,7 @@ export async function writeRepoFile(file: string, branch: Branch, text: string, 
     body: JSON.stringify({ message, content: Buffer.from(text, "utf8").toString("base64"), branch: g.branches[branch], ...(sha ? { sha } : {}) }),
     cache: "no-store",
   });
-  if (res.status === 409 || res.status === 422) throw new ConflictError(`${file} beech mein badal gayi.`);
+  if (res.status === 409 || res.status === 422) throw new ConflictError(`${file} changed in the meantime.`);
   if (!res.ok) throw new Error(`GitHub save fail (${res.status}): ${(await res.text()).slice(0, 200)}`);
   return (await res.json()).content.sha as string;
 }
@@ -118,5 +118,5 @@ export async function updateRepoFile<T>(
       await new Promise((r) => setTimeout(r, 300 * (attempt + 1)));
     }
   }
-  throw new Error("Save nahi ho saka, dobara try karein.");
+  throw new Error("Could not save, please try again.");
 }

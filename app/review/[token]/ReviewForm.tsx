@@ -4,11 +4,11 @@ import { useState } from "react";
 import { useFormState, useFormStatus } from "react-dom";
 import { submitReview } from "../actions";
 
-const labels = ["", "Bura 😞", "Theek nahi 😕", "Theek hai 🙂", "Achha 😊", "Zabardast! 🤩"];
+const labels = ["", "Poor 😞", "Fair 😕", "Okay 🙂", "Good 😊", "Excellent! 🤩"];
 
 function Submit() {
   const { pending } = useFormStatus();
-  return <button className="btn-primary w-full py-3 text-base" disabled={pending}>{pending ? "Bhej rahe hain..." : "Review bhejein"}</button>;
+  return <button className="btn-primary w-full py-3 text-base" disabled={pending}>{pending ? "Submitting..." : "Submit review"}</button>;
 }
 
 type Props = { token: string; name: string; product: { name: string; icon: string; hue: number } | null; storeName: string };
@@ -25,9 +25,9 @@ export default function ReviewForm({ token, name, product, storeName }: Props) {
       <div className="container-x flex justify-center py-20">
         <div className="max-w-md animate-fade-up rounded-3xl bg-white p-8 text-center shadow-soft">
           <span className="inline-block animate-pop text-6xl">🎉</span>
-          <h1 className="mt-4 text-2xl font-extrabold">Shukriya!</h1>
-          <p className="mt-2 text-stone-600">Aap ka review mil gaya. Check hone ke baad website par dikh jayega.</p>
-          <Link href="/shop" className="btn-primary mt-6">Shopping jari rakhein</Link>
+          <h1 className="mt-4 text-2xl font-extrabold">Thank you!</h1>
+          <p className="mt-2 text-stone-600">We've received your review. It will appear on the website once it's been checked.</p>
+          <Link href="/shop" className="btn-primary mt-6">Continue shopping</Link>
         </div>
       </div>
     );
@@ -45,19 +45,19 @@ export default function ReviewForm({ token, name, product, storeName }: Props) {
           {product ? (
             <>
               <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl text-5xl shadow-soft" style={{ background: `linear-gradient(135deg, hsl(${product.hue} 70% 92%), hsl(${product.hue} 50% 76%))` }}>{product.icon}</span>
-              <p className="mt-3 text-sm text-stone-500">Aap ka review</p>
+              <p className="mt-3 text-sm text-stone-500">Your review of</p>
               <h1 className="text-2xl font-extrabold">{product.name}</h1>
             </>
           ) : (
             <>
               <span className="text-5xl">🏠</span>
-              <h1 className="mt-2 text-2xl font-extrabold">{storeName} ke baare mein aap ki raye</h1>
+              <h1 className="mt-2 text-2xl font-extrabold">How was your experience with {storeName}?</h1>
             </>
           )}
         </div>
 
         <div className="text-center">
-          <p className="mb-2 text-sm font-semibold">Kitne stars denge?</p>
+          <p className="mb-2 text-sm font-semibold">How many stars would you give?</p>
           <div className="flex justify-center gap-1" onMouseLeave={() => setHover(0)} role="radiogroup" aria-label="Rating">
             {[1, 2, 3, 4, 5].map((n) => (
               <button key={n} type="button" role="radio" aria-checked={rating === n} aria-label={`${n} star`}
@@ -69,20 +69,20 @@ export default function ReviewForm({ token, name, product, storeName }: Props) {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block text-sm"><span className="mb-1 block font-medium">Aap ka naam *</span>
+          <label className="block text-sm"><span className="mb-1 block font-medium">Your name *</span>
             <input name="name" defaultValue={name} required maxLength={60} className="input" /></label>
-          <label className="block text-sm"><span className="mb-1 block font-medium">Shehar</span>
+          <label className="block text-sm"><span className="mb-1 block font-medium">City</span>
             <input name="city" maxLength={40} placeholder="e.g. Lahore" className="input" /></label>
         </div>
-        <label className="block text-sm"><span className="mb-1 block font-medium">Aap ka tajurba *</span>
+        <label className="block text-sm"><span className="mb-1 block font-medium">Your review *</span>
           <textarea name="text" required rows={4} maxLength={1000} value={text} onChange={(e) => setText(e.target.value)}
-            placeholder="Product kaisa laga? Delivery kaisi thi?" className="input" />
+            placeholder="How did you like the product? How was the delivery?" className="input" />
           <span className="mt-1 block text-right text-xs text-stone-400">{text.length}/1000</span>
         </label>
 
         {state?.error && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>}
         <Submit />
-        <p className="text-center text-xs text-stone-400">🔒 Ye form sirf aap ke liye hai. Review check hone ke baad website par dikhega.</p>
+        <p className="text-center text-xs text-stone-400">🔒 This form is just for you. Your review will appear on the website once it's been checked.</p>
       </form>
     </div>
   );

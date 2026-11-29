@@ -10,22 +10,22 @@ import type { OrderStatus } from "@/lib/orders";
 import { approveReview, createReviewToken, deleteApproved, removePending } from "@/lib/review-store";
 
 async function requireAdmin() {
-  if (!(await verifySessionToken(cookies().get(ADMIN_COOKIE)?.value))) throw new Error("Login zaroori hai.");
+  if (!(await verifySessionToken(cookies().get(ADMIN_COOKIE)?.value))) throw new Error("Please log in.");
 }
 
 export async function login(_prev: string | null, form: FormData): Promise<string | null> {
   const pw = adminPassword();
-  if (!pw) return "ADMIN_PASSWORD env var set nahi hai.";
+  if (!pw) return "ADMIN_PASSWORD env var is not set.";
   // Ek IP se 15 minute mein 5 ghalat koshishein, sab IPs mila kar 50 (password guess karne walon ke liye)
   if (!rateLimit("login", 5, 15 * 60) || !rateLimit("login-all", 50, 15 * 60, "*")) {
-    return "Bohat zyada koshishein. 15 minute baad dobara try karein.";
+    return "Too many attempts. Please try again in 15 minutes.";
   }
   const given = String(form.get("password") ?? "").slice(0, 200);
   // Dono ka HMAC milao — lambai ya waqt se password ka andaza na lage
   const k = "login-cmp:" + appSecret();
   if (!safeEqual(await hmac(k, given), await hmac(k, pw))) {
     await new Promise((r) => setTimeout(r, 1000)); // brute-force ko dheema karo
-    return "Galat password.";
+    return "Wrong password.";
   }
   resetLimit("login");
   cookies().set(ADMIN_COOKIE, await createSessionToken(), {
@@ -54,14 +54,14 @@ export async function publishCatalog(catalog: Catalog, version: string): Promise
     const newVersion = await saveCatalog(clean, version, `Admin: catalog update (${clean.products.length} products)`);
     return { ok: true, version: newVersion, mode: newVersion === "local" ? "local" : "github" };
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : "Save fail ho gaya." };
+    return { ok: false, error: e instanceof Error ? e.message : "Save failed." };
   }
 }
 
 // ---------------- Reviews ----------------
 
 type Result = { ok: true } | { ok: false; error: string };
-const fail = (e: unknown): Result => ({ ok: false, error: e instanceof Error ? e.message : "Kuch ghalat ho gaya." });
+const fail = (e: unknown): Result => ({ ok: false, error: e instanceof Error ? e.message : "Something went wrong." });
 
 export async function createReviewLink(productId: string, customerName: string): Promise<{ ok: true; path: string } | { ok: false; error: string }> {
   try {

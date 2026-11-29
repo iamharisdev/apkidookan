@@ -39,7 +39,7 @@ export default function ProductReviews({ list }: { list: Review[] }) {
       {list.length === 0 ? (
         <div className="rounded-2xl bg-white p-8 text-center text-stone-500 shadow-soft">
           <span className="text-4xl">💬</span>
-          <p className="mt-2">Is product ka abhi tak koi review nahi. Khareedne ke baad hum aap se review zaroor lenge!</p>
+          <p className="mt-2">No reviews for this product yet. We'll ask you for a review after your purchase!</p>
         </div>
       ) : (
         <div className="grid gap-6 md:grid-cols-[260px_1fr]">
@@ -59,14 +59,14 @@ export default function ProductReviews({ list }: { list: Review[] }) {
                 </button>
               ))}
             </div>
-            {filter > 0 && <button onClick={() => setFilter(0)} className="mt-3 text-xs font-semibold text-brand-700">Sab dikhayein ✕</button>}
+            {filter > 0 && <button onClick={() => setFilter(0)} className="mt-3 text-xs font-semibold text-brand-700">Show all ✕</button>}
           </div>
           <div>
             <div className="grid gap-4 sm:grid-cols-2">
               {visible.map((r) => <div key={r.id} className="animate-fade-up"><ReviewCard r={r} /></div>)}
             </div>
             {visible.length < (filter ? counts.find((x) => x.n === filter)!.c : list.length) && (
-              <button onClick={() => setShown(shown + PAGE)} className="btn-outline mt-4 w-full">Aur reviews dekhein</button>
+              <button onClick={() => setShown(shown + PAGE)} className="btn-outline mt-4 w-full">Show more reviews</button>
             )}
           </div>
         </div>

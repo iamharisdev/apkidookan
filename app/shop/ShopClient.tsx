@@ -47,14 +47,14 @@ export default function ShopClient({ fixedCat, intro }: { fixedCat?: string; int
       <p className="mb-5 mt-1 text-sm text-stone-500"><span key={list.length} className="inline-block animate-pop font-semibold text-brand-700">{list.length}</span> products</p>
 
       <div className="no-scrollbar -mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1">
-        <Link href="/shop" className={`chip ${!cat ? "chip-active" : ""}`}>✨ Sab</Link>
+        <Link href="/shop" className={`chip ${!cat ? "chip-active" : ""}`}>✨ All</Link>
         {categories.map((c) => (
           <Link key={c.id} href={`/category/${c.id}`} className={`chip ${cat === c.id ? "chip-active" : ""}`}>{c.icon} {c.name}</Link>
         ))}
       </div>
 
       <div className="grid gap-6 md:grid-cols-[230px_1fr]">
-        <button onClick={() => setShowFilters(!showFilters)} className="btn-outline py-2 md:hidden">⚙️ Filters {showFilters ? "chhupayein" : "dikhayein"}</button>
+        <button onClick={() => setShowFilters(!showFilters)} className="btn-outline py-2 md:hidden">⚙️ {showFilters ? "Hide filters" : "Show filters"}</button>
         <aside className={`space-y-5 rounded-2xl border border-stone-200 bg-white p-4 text-sm shadow-soft md:sticky md:top-28 md:block md:self-start ${showFilters ? "block animate-fade-up" : "hidden"}`}>
           <div>
             <p className="mb-2 font-semibold">Search</p>
@@ -82,8 +82,8 @@ export default function ShopClient({ fixedCat, intro }: { fixedCat?: string; int
           ) : (
             <div className="flex flex-col items-center gap-3 rounded-2xl bg-white p-12 text-center text-stone-500 shadow-soft">
               <span className="animate-float text-5xl">{wishOnly ? "💔" : "🔍"}</span>
-              <p>{wishOnly ? "Wishlist abhi khali hai." : "Koi product nahi mila."}</p>
-              <button onClick={reset} className="btn-primary">{wishOnly ? "Products dekhein" : "Filters reset karein"}</button>
+              <p>{wishOnly ? "Your wishlist is empty." : "No products found."}</p>
+              <button onClick={reset} className="btn-primary">{wishOnly ? "Browse products" : "Reset filters"}</button>
             </div>
           )}
         </div>

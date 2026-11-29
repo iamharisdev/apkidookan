@@ -6,7 +6,7 @@ export const store = {
   tagline: "Quality wood & electrical products, delivered across Pakistan",
   // Google / AI search ke liye 1–2 line ka taaruf (150 huroof ke qareeb)
   description:
-    "ApkiDookan Lahore ka online store hai — solid wood furniture, wood decor, kitchen items, LED lighting, wiring, switches aur home appliances. Poore Pakistan mein delivery, Cash on Delivery aur 7 din mein wapsi.",
+    "ApkiDookan is an online store in Lahore for solid wood furniture, wood decor, kitchen items, LED lighting, wiring, switches and home appliances. Delivery all over Pakistan, Cash on Delivery and 7-day returns.",
   currency: "Rs",
   currencyCode: "PKR",
   phone: "", // khali = site par kahin nahi dikhega. e.g. "+92 300 1234567"

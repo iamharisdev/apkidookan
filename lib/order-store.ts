@@ -15,7 +15,7 @@ const encode = (list: Order[]) => seal(PURPOSE, list);
 // Order ID se mahina: AD-261128-XXXX → 2026-11
 const monthFromId = (id: string) => {
   const m = /^AD-(\d{2})(\d{2})\d{2}-/.exec(id);
-  if (!m) throw new Error("Ghalat order ID.");
+  if (!m) throw new Error("Invalid order ID.");
   return `20${m[1]}-${m[2]}`;
 };
 
@@ -27,7 +27,7 @@ export function newOrderId(now = new Date()) {
 }
 
 export async function saveNewOrder(order: Order) {
-  await updateRepoFile(fileOf(monthOf(new Date(order.createdAt))), "data", decode, (list) => [...list, order], encode, `Naya order ${order.id}`);
+  await updateRepoFile(fileOf(monthOf(new Date(order.createdAt))), "data", decode, (list) => [...list, order], encode, `New order ${order.id}`);
 }
 
 export async function listOrderMonths() {
@@ -35,7 +35,7 @@ export async function listOrderMonths() {
 }
 
 export async function loadOrders(month: string) {
-  if (!/^\d{4}-\d{2}$/.test(month)) throw new Error("Ghalat mahina.");
+  if (!/^\d{4}-\d{2}$/.test(month)) throw new Error("Invalid month.");
   const list = await decode((await readRepoFile(fileOf(month), "data")).text);
   return list.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
@@ -56,5 +56,5 @@ export async function updateOrder(id: string, patch: { status?: OrderStatus; cou
       if (patch.paid !== undefined) next.paid = patch.paid;
       return next;
     }), encode, `Order ${id} update`);
-  if (!found) throw new Error("Order nahi mila.");
+  if (!found) throw new Error("Order not found.");
 }

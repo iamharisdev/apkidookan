@@ -11,7 +11,7 @@ export type Loaded = { catalog: Catalog; version: string; mode: "github" | "loca
 
 export async function loadCatalog(): Promise<Loaded> {
   const f = await readRepoFile(FILE, "main");
-  if (f.text === null) throw new Error(`${FILE} nahi mili.`);
+  if (f.text === null) throw new Error(`${FILE} not found.`);
   return { catalog: JSON.parse(f.text), version: f.sha, mode: storageMode() };
 }
 
@@ -19,7 +19,7 @@ export async function saveCatalog(catalog: Catalog, version: string, message: st
   try {
     return await writeRepoFile(FILE, "main", JSON.stringify(catalog, null, 2) + "\n", version, message);
   } catch (e) {
-    if (e instanceof ConflictError) throw new Error("Catalog kisi aur jagah se badal chuka hai. Page reload karke dobara try karein.");
+    if (e instanceof ConflictError) throw new Error("The catalog was changed somewhere else. Reload the page and try again.");
     throw e;
   }
 }
@@ -34,13 +34,13 @@ const int = (v: unknown, min = 0, max = 100_000_000) => {
 
 export function normalizeCatalog(input: unknown): Catalog {
   const c = input as Catalog;
-  if (!c || !Array.isArray(c.categories) || !Array.isArray(c.products)) throw new Error("Galat data.");
+  if (!c || !Array.isArray(c.categories) || !Array.isArray(c.products)) throw new Error("Invalid data.");
 
   const categories = c.categories
     .map((x) => ({ id: slugify(str(x?.id, 50) || str(x?.name, 50)), name: str(x?.name, 80), icon: str(x?.icon, 8) || "📦" }))
     .filter((x) => x.id && x.name);
   const catIds = new Set(categories.map((x) => x.id));
-  if (!categories.length) throw new Error("Kam az kam ek category honi chahiye.");
+  if (!categories.length) throw new Error("There must be at least one category.");
 
   const ids = new Set<string>();
   const slugs = new Set<string>();
@@ -48,7 +48,7 @@ export function normalizeCatalog(input: unknown): Catalog {
 
   const products: Product[] = c.products.map((raw, i) => {
     const name = str(raw?.name, 150);
-    if (!name) throw new Error(`Product #${i + 1} ka naam khali hai.`);
+    if (!name) throw new Error(`Product #${i + 1} has no name.`);
     let id = str(raw?.id, 20);
     if (!id || ids.has(id)) id = String(nextId++);
     ids.add(id);

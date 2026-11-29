@@ -21,7 +21,7 @@ export async function createReviewToken(productId: string, name: string) {
   const data: TokenData = { t: randomId(), p: productId, n: name.slice(0, 60), e: Math.floor(Date.now() / 1000) + LINK_DAYS * 86400 };
   const payload = b64url(JSON.stringify(data));
   const [secret] = secretsFor();
-  if (!secret) throw new Error("ADMIN_PASSWORD / APP_SECRET set nahi.");
+  if (!secret) throw new Error("ADMIN_PASSWORD / APP_SECRET is not set.");
   return `${payload}.${(await hmac("review:" + secret, payload)).slice(0, 32)}`;
 }
 
@@ -58,9 +58,9 @@ export async function isTokenUsed(tokenId: string) {
 
 export async function addPendingReview(r: PendingReview) {
   await updateRepoFile(PENDING_FILE, "data", decryptInbox, (inbox) => {
-    if (inbox.used.includes(r.tokenId)) throw new Error("Ye link pehle hi istemal ho chuka hai.");
+    if (inbox.used.includes(r.tokenId)) throw new Error("This link has already been used.");
     return { pending: [...inbox.pending, r], used: [...inbox.used, r.tokenId] };
-  }, encryptInbox, "Naya review (pending)");
+  }, encryptInbox, "New review (pending)");
 }
 
 // ---------- Admin ----------
@@ -73,7 +73,7 @@ export async function loadAdminReviews() {
 export async function approveReview(id: string) {
   const { pending } = await loadAdminReviews();
   const r = pending.find((x) => x.id === id);
-  if (!r) throw new Error("Review nahi mila (shayad pehle hi approve ho chuka).");
+  if (!r) throw new Error("Review not found (it may already be approved).");
   const { tokenId: _t, ...pub } = r;
   await updateRepoFile(APPROVED_FILE, "main", parseApproved,
     (list) => (list.some((x) => x.id === id) ? list : [...list, pub]), serializeApproved, `Review approve: ${r.name}`);

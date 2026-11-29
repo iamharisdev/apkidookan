@@ -23,7 +23,7 @@ export default function ReviewsAdmin({ pending, approved, products, mode }: Prop
   const router = useRouter();
   const [busy, start] = useTransition();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const productName = (id: string) => (id ? products.find((p) => p.id === id)?.name ?? "(hataya gaya product)" : "Poori dukaan");
+  const productName = (id: string) => (id ? products.find((p) => p.id === id)?.name ?? "(deleted product)" : "Whole store");
 
   const run = (fn: () => Promise<{ ok: boolean; error?: string }>, okText: string) =>
     start(async () => {
@@ -33,7 +33,7 @@ export default function ReviewsAdmin({ pending, approved, products, mode }: Prop
       if (r.ok) router.refresh();
     });
 
-  const live = mode === "github" ? " Website par 1–2 minute mein dikhega." : "";
+  const live = mode === "github" ? " It will appear on the website in 1–2 minutes." : "";
 
   return (
     <div className="container-x py-8">
@@ -45,8 +45,8 @@ export default function ReviewsAdmin({ pending, approved, products, mode }: Prop
       <LinkMaker products={products} />
 
       <section className="mt-8">
-        <h2 className="mb-3 text-xl font-bold">Naye reviews — approve karein <span className="rounded-full bg-amber-100 px-2 py-0.5 text-sm text-amber-800">{pending.length}</span></h2>
-        {pending.length === 0 ? <p className="rounded-2xl bg-white p-6 text-center text-stone-500 shadow-soft">Abhi koi naya review nahi aaya.</p> : (
+        <h2 className="mb-3 text-xl font-bold">New reviews — awaiting approval <span className="rounded-full bg-amber-100 px-2 py-0.5 text-sm text-amber-800">{pending.length}</span></h2>
+        {pending.length === 0 ? <p className="rounded-2xl bg-white p-6 text-center text-stone-500 shadow-soft">No new reviews yet.</p> : (
           <div className="space-y-3">
             {pending.map((r) => (
               <div key={r.id} className="rounded-2xl border-2 border-amber-200 bg-white p-4 shadow-soft">
@@ -57,9 +57,9 @@ export default function ReviewsAdmin({ pending, approved, products, mode }: Prop
                 </div>
                 <p className="mt-2 whitespace-pre-line text-stone-700">{r.text}</p>
                 <div className="mt-3 flex gap-2">
-                  <button disabled={busy} className="btn bg-green-600 py-2 text-white hover:bg-green-700" onClick={() => run(() => approveReviewAction(r.id), "✅ Approve ho gaya." + live)}>✓ Approve</button>
+                  <button disabled={busy} className="btn bg-green-600 py-2 text-white hover:bg-green-700" onClick={() => run(() => approveReviewAction(r.id), "✅ Approved." + live)}>✓ Approve</button>
                   <button disabled={busy} className="btn border border-red-200 py-2 text-red-600 hover:bg-red-50"
-                    onClick={() => confirm("Ye review reject (delete) karein?") && run(() => rejectReviewAction(r.id), "Review reject kar diya.")}>✕ Reject</button>
+                    onClick={() => confirm("Reject (delete) this review?") && run(() => rejectReviewAction(r.id), "Review rejected.")}>✕ Reject</button>
                 </div>
               </div>
             ))}
@@ -68,8 +68,8 @@ export default function ReviewsAdmin({ pending, approved, products, mode }: Prop
       </section>
 
       <section className="mt-10">
-        <h2 className="mb-3 text-xl font-bold">Website par dikh rahe reviews <span className="text-base font-normal text-stone-500">({approved.length})</span></h2>
-        {approved.length === 0 ? <p className="rounded-2xl bg-white p-6 text-center text-stone-500 shadow-soft">Abhi koi approved review nahi.</p> : (
+        <h2 className="mb-3 text-xl font-bold">Reviews live on the website <span className="text-base font-normal text-stone-500">({approved.length})</span></h2>
+        {approved.length === 0 ? <p className="rounded-2xl bg-white p-6 text-center text-stone-500 shadow-soft">No approved reviews yet.</p> : (
           <div className="divide-y rounded-2xl bg-white shadow-soft">
             {approved.slice().sort((a, b) => b.date.localeCompare(a.date)).map((r) => (
               <div key={r.id} className="flex flex-wrap items-start gap-3 p-4">
@@ -80,8 +80,8 @@ export default function ReviewsAdmin({ pending, approved, products, mode }: Prop
                   </div>
                   <p className="mt-1 line-clamp-2 text-sm text-stone-600">{r.text}</p>
                 </div>
-                <button disabled={busy} className="px-2 text-red-600 hover:text-red-800" aria-label="Hatayein"
-                  onClick={() => confirm("Ye review website se hatayein?") && run(() => deleteReviewAction(r.id), "Review hata diya." + live)}>🗑</button>
+                <button disabled={busy} className="px-2 text-red-600 hover:text-red-800" aria-label="Remove"
+                  onClick={() => confirm("Remove this review from the website?") && run(() => deleteReviewAction(r.id), "Review removed." + live)}>🗑</button>
               </div>
             ))}
           </div>
@@ -109,38 +109,38 @@ function LinkMaker({ products }: { products: P[] }) {
     });
 
   const product = products.find((p) => p.id === productId);
-  const message = `Assalam o Alaikum${name ? ` ${name}` : ""}! ${store.name} se shopping ka shukriya 🙏\n` +
-    `${product ? `"${product.name}"` : "Hamari dukaan"} ke baare mein apna review zaroor dein:\n${link}`;
+  const message = `Hello${name ? ` ${name}` : ""}! Thank you for shopping with ${store.name} 🙏\n` +
+    `We'd love your review of ${product ? `"${product.name}"` : "our store"}:\n${link}`;
   const wa = `https://wa.me/${waNumber(phone)}?text=${encodeURIComponent(message)}`;
 
   return (
     <section className="rounded-2xl bg-white p-5 shadow-soft">
-      <h2 className="text-xl font-bold">🔗 Customer se review mangwayein</h2>
-      <p className="mt-1 text-sm text-stone-500">Har customer ke liye alag private link banayein. Link sirf ek dafa kaam karega aur 30 din mein expire ho jayega.</p>
+      <h2 className="text-xl font-bold">🔗 Request a review from a customer</h2>
+      <p className="mt-1 text-sm text-stone-500">Create a private link for each customer. Each link works once and expires in 30 days.</p>
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
         <label className="block text-sm"><span className="mb-1 block font-medium">Product</span>
           <select className="input" value={productId} onChange={(e) => { setProductId(e.target.value); setLink(""); }}>
-            <option value="">🏠 Poori dukaan (general review)</option>
+            <option value="">🏠 Whole store (general review)</option>
             {products.map((p) => <option key={p.id} value={p.id}>{p.icon} {p.name}</option>)}
           </select>
         </label>
-        <label className="block text-sm"><span className="mb-1 block font-medium">Customer ka naam</span>
+        <label className="block text-sm"><span className="mb-1 block font-medium">Customer name</span>
           <input className="input" value={name} maxLength={60} onChange={(e) => { setName(e.target.value); setLink(""); }} placeholder="e.g. Ahmed" />
         </label>
         <label className="block text-sm"><span className="mb-1 block font-medium">WhatsApp number (optional)</span>
           <input className="input" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="0300 1234567" inputMode="tel" />
         </label>
       </div>
-      <button className="btn-primary mt-4" disabled={busy} onClick={make}>{busy ? "Ban raha hai..." : "Link banayein"}</button>
+      <button className="btn-primary mt-4" disabled={busy} onClick={make}>{busy ? "Creating..." : "Create link"}</button>
       {err && <p className="mt-3 text-sm text-red-600">{err}</p>}
       {link && (
         <div className="mt-4 animate-fade-up rounded-xl border-2 border-dashed border-brand-200 bg-brand-50 p-3">
           <p className="break-all font-mono text-xs text-stone-600">{link}</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <button className="btn-outline py-2" onClick={async () => { await navigator.clipboard.writeText(link); setCopied(true); }}>{copied ? "✓ Copy ho gaya" : "📋 Link copy"}</button>
-            <a className="btn bg-[#25D366] py-2 text-white hover:brightness-95" href={wa} target="_blank" rel="noopener noreferrer">💬 WhatsApp par bhejein</a>
+            <button className="btn-outline py-2" onClick={async () => { await navigator.clipboard.writeText(link); setCopied(true); }}>{copied ? "✓ Copied" : "📋 Copy link"}</button>
+            <a className="btn bg-[#25D366] py-2 text-white hover:brightness-95" href={wa} target="_blank" rel="noopener noreferrer">💬 Send on WhatsApp</a>
           </div>
-          <p className="mt-2 text-xs text-stone-500">Number nahi diya to WhatsApp khulne par contact khud chunein. Number kahin save nahi hota.</p>
+          <p className="mt-2 text-xs text-stone-500">Without a number, pick the contact yourself when WhatsApp opens. The number is never stored.</p>
         </div>
       )}
     </section>

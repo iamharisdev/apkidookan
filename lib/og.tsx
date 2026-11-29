@@ -44,7 +44,7 @@ export function ogCard(opts: { title: string; subtitle?: string; price?: string;
               <div style={{ fontSize: 64, fontWeight: 800, color: "#5f3214" }}>{opts.price}</div>
               {opts.oldPrice && <div style={{ fontSize: 36, color: "#78716c", textDecoration: "line-through" }}>{opts.oldPrice}</div>}
             </div>
-          ) : <div style={{ fontSize: 30, color: "#5f3214" }}>Cash on Delivery · Poore Pakistan mein delivery</div>}
+          ) : <div style={{ fontSize: 30, color: "#5f3214" }}>Cash on Delivery · Delivery all over Pakistan</div>}
           <div style={{ fontSize: 28, color: "#78716c" }}>{store.url.replace("https://", "")}</div>
         </div>
       </div>

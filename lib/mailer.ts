@@ -11,7 +11,7 @@ export function mailConfigured() {
 }
 
 export async function sendNewOrderEmail(o: Order, adminUrl: string) {
-  if (!mailConfigured()) return { sent: false, reason: "SMTP set nahi" };
+  if (!mailConfigured()) return { sent: false, reason: "SMTP not configured" };
   const port = Number(process.env.SMTP_PORT || 465);
   const t = nodemailer.createTransport({
     host: process.env.SMTP_HOST || "smtp.gmail.com",
@@ -29,7 +29,7 @@ export async function sendNewOrderEmail(o: Order, adminUrl: string) {
   const c = o.customer;
   const html = `
   <div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#1c1917">
-    <h2 style="color:#86461a;margin-bottom:4px">🛒 Naya order aaya! ${esc(o.id)}</h2>
+    <h2 style="color:#86461a;margin-bottom:4px">🛒 New order received! ${esc(o.id)}</h2>
     <p style="margin-top:0;color:#78716c">${new Date(o.createdAt).toLocaleString("en-PK", { timeZone: "Asia/Karachi" })}</p>
     <table style="width:100%;border-collapse:collapse;border-top:1px solid #eee;border-bottom:1px solid #eee">${rows}</table>
     <p style="text-align:right;margin:8px 0">Shipping: ${o.shipping ? formatPrice(o.shipping) : "FREE"}<br><b style="font-size:18px">Total: ${formatPrice(o.total)}</b></p>
@@ -40,17 +40,17 @@ export async function sendNewOrderEmail(o: Order, adminUrl: string) {
       📍 ${esc(c.address)}, ${esc(c.city)}${c.postal ? ` ${esc(c.postal)}` : ""}
       ${c.notes ? `<br>📝 <i>${esc(c.notes)}</i>` : ""}
     </p>
-    <p><a href="${esc(adminUrl)}" style="display:inline-block;background:#a85a20;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold">Admin panel mein order dekhein →</a></p>
+    <p><a href="${esc(adminUrl)}" style="display:inline-block;background:#a85a20;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold">View order in admin panel →</a></p>
   </div>`;
 
-  const text = `Naya order ${o.id}\nTotal: ${formatPrice(o.total)} (${payLabel[o.payment]})\n${c.name}, ${c.phone}\n${c.address}, ${c.city}\n\n` +
+  const text = `New order ${o.id}\nTotal: ${formatPrice(o.total)} (${payLabel[o.payment]})\n${c.name}, ${c.phone}\n${c.address}, ${c.city}\n\n` +
     o.items.map((i) => `- ${i.name} × ${i.qty}`).join("\n") + `\n\n${adminUrl}`;
 
   await t.sendMail({
     from: `"${store.name} Orders" <${process.env.SMTP_USER}>`,
     to: process.env.ORDER_EMAIL_TO || process.env.SMTP_USER,
     replyTo: c.email || undefined,
-    subject: `🛒 Naya order ${o.id} — ${formatPrice(o.total)} — ${c.name} (${c.city})`,
+    subject: `🛒 New order ${o.id} — ${formatPrice(o.total)} — ${c.name} (${c.city})`,
     text,
     html,
   });

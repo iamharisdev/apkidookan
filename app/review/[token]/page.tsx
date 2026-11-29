@@ -6,7 +6,7 @@ import { store } from "@/lib/config";
 import ReviewForm from "./ReviewForm";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Review dein", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Leave a review", robots: { index: false, follow: false } };
 
 function Message({ icon, title, text }: { icon: string; title: string; text: string }) {
   return (
@@ -15,7 +15,7 @@ function Message({ icon, title, text }: { icon: string; title: string; text: str
         <span className="text-5xl">{icon}</span>
         <h1 className="mt-4 text-2xl font-extrabold">{title}</h1>
         <p className="mt-2 text-stone-600">{text}</p>
-        <Link href="/" className="btn-primary mt-6">{store.name} par jayen</Link>
+        <Link href="/" className="btn-primary mt-6">Go to {store.name}</Link>
       </div>
     </div>
   );
@@ -23,11 +23,11 @@ function Message({ icon, title, text }: { icon: string; title: string; text: str
 
 export default async function ReviewPage({ params }: { params: { token: string } }) {
   const data = await verifyReviewToken(decodeURIComponent(params.token));
-  if (!data) return <Message icon="🔒" title="Link sahi nahi" text="Ye review link ghalat hai ya expire ho chuka hai. Naya link dukaan se mangwayein." />;
+  if (!data) return <Message icon="🔒" title="Invalid link" text="This review link is invalid or has expired. Please ask the store for a new link." />;
 
   let used = false;
   try { used = await isTokenUsed(data.t); } catch { /* check na ho sake to form dikhao — submit par dobara check hota hai */ }
-  if (used) return <Message icon="✅" title="Review mil chuka hai" text="Is link se review pehle hi aa chuka hai. Shukriya!" />;
+  if (used) return <Message icon="✅" title="Review already received" text="A review has already been submitted with this link. Thank you!" />;
 
   const p = data.p ? products.find((x) => x.id === data.p) : undefined;
   return <ReviewForm token={params.token} name={data.n} product={p ? { name: p.name, icon: p.icon, hue: p.hue } : null} storeName={store.name} />;

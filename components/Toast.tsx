@@ -15,7 +15,7 @@ export default function Toast() {
           {p && <p className="truncate text-xs text-white/60">{p.name}</p>}
         </div>
         {toast.action === "cart" && (
-          <button onClick={() => setDrawerOpen(true)} className="rounded-lg bg-white/15 px-3 py-1.5 text-xs font-semibold transition hover:bg-white/25">Cart dekhein</button>
+          <button onClick={() => setDrawerOpen(true)} className="rounded-lg bg-white/15 px-3 py-1.5 text-xs font-semibold transition hover:bg-white/25">View cart</button>
         )}
       </div>
       <div className="h-1 animate-progress bg-brand-400" />

@@ -48,7 +48,7 @@ export default function AdminClient({ initial, initialVersion, mode }: Props) {
   const add = () => {
     const id = String(Math.max(0, ...products.map((p) => Number(p.id) || 0)) + 1);
     const p: Product = {
-      id, slug: "", name: "Naya product", category: cat || categories[0]?.id || "", price: 1000,
+      id, slug: "", name: "New product", category: cat || categories[0]?.id || "", price: 1000,
       rating: 0, reviews: 0, stock: 10, description: "", specs: {}, hue: Math.floor(Math.random() * 360), icon: "📦",
     };
     setProducts((l) => [p, ...l]);
@@ -57,12 +57,12 @@ export default function AdminClient({ initial, initialVersion, mode }: Props) {
   };
 
   const remove = (p: Product) => {
-    if (confirm(`"${p.name}" delete karein?`)) setProducts((l) => l.filter((x) => x.id !== p.id));
+    if (confirm(`Delete "${p.name}"?`)) setProducts((l) => l.filter((x) => x.id !== p.id));
   };
 
   const bulkDiscount = (pct: number) => {
-    const target = cat ? categories.find((c) => c.id === cat)?.name : "SAB products";
-    if (!confirm(`${target} par ${pct}% discount lagayein? (pehle wala discount replace ho jayega)`)) return;
+    const target = cat ? categories.find((c) => c.id === cat)?.name : "ALL products";
+    if (!confirm(`Apply ${pct}% discount to ${target}? (This replaces any existing discount.)`)) return;
     setProducts((l) => l.map((p) => (!cat || p.category === cat ? withDiscount(p, mrpOf(p), pct) : p)));
   };
 
@@ -76,8 +76,8 @@ export default function AdminClient({ initial, initialVersion, mode }: Props) {
       setMsg({
         ok: true,
         text: r.mode === "github"
-          ? "✅ Save ho gaya! Website 1–2 minute mein khud update ho jayegi (Vercel redeploy)."
-          : "✅ Local file mein save ho gaya (dev mode) — page refresh karke dekhein.",
+          ? "✅ Saved! The website will update automatically in 1–2 minutes (Vercel redeploy)."
+          : "✅ Saved to local file (dev mode) — refresh the page to see it.",
       });
     });
 
@@ -98,13 +98,13 @@ export default function AdminClient({ initial, initialVersion, mode }: Props) {
           {categories.map((c) => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
         </select>
         <button className="btn-primary" onClick={add}>+ Add product</button>
-        <BulkDiscount onApply={bulkDiscount} label={cat ? "is category" : "sab"} />
+        <BulkDiscount onApply={bulkDiscount} label={cat ? "this category" : "all"} />
         <button className="btn-outline" onClick={() => setShowCats(!showCats)}>Categories</button>
       </div>
 
       {showCats && <CategoryEditor categories={categories} products={products} onChange={(categories) => setCatalog((c) => ({ ...c, categories }))} />}
 
-      <p className="mb-2 text-sm text-stone-500">🎯 Banner mein: {products.filter((p) => p.banner).length} · {list.length} products {mode === "local" && "· local dev mode (file mein save hota hai)"}</p>
+      <p className="mb-2 text-sm text-stone-500">🎯 In banner: {products.filter((p) => p.banner).length} · {list.length} products {mode === "local" && "· local dev mode (saves to file)"}</p>
       <div className="divide-y rounded-2xl bg-white shadow-sm">
         {list.map((p) => (
           <div key={p.id}>
@@ -124,7 +124,7 @@ export default function AdminClient({ initial, initialVersion, mode }: Props) {
             {open === p.id && <ProductEditor p={p} categories={categories} onChange={(fn) => update(p.id, fn)} />}
           </div>
         ))}
-        {!list.length && <p className="p-6 text-center text-stone-500">Koi product nahi mila.</p>}
+        {!list.length && <p className="p-6 text-center text-stone-500">No products found.</p>}
       </div>
     </div>
   );
@@ -154,7 +154,7 @@ function ProductEditor({ p, categories, onChange }: { p: Product; categories: Ca
 
   return (
     <div className="grid gap-4 bg-stone-50 p-4 sm:grid-cols-2 lg:grid-cols-4">
-      <Field label="Naam" wide><input className="input" value={p.name} onChange={(e) => set({ name: e.target.value })} /></Field>
+      <Field label="Name" wide><input className="input" value={p.name} onChange={(e) => set({ name: e.target.value })} /></Field>
       <Field label="Category">
         <select className="input" value={p.category} onChange={(e) => set({ category: e.target.value })}>
           {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -164,23 +164,23 @@ function ProductEditor({ p, categories, onChange }: { p: Product; categories: Ca
       <Field label="Icon (emoji)"><input className="input" value={p.icon} onChange={(e) => set({ icon: e.target.value })} /></Field>
       <Field label={`Image color (${p.hue})`}><input type="range" min={0} max={360} className="w-full" value={p.hue} onChange={(e) => set({ hue: Number(e.target.value) })} /></Field>
 
-      <Field label="Asli price (Rs)"><input type="number" min={0} className="input" value={mrp} onChange={(e) => onChange((x) => withDiscount(x, num(e.target.value), pct))} /></Field>
+      <Field label="Original price (Rs)"><input type="number" min={0} className="input" value={mrp} onChange={(e) => onChange((x) => withDiscount(x, num(e.target.value), pct))} /></Field>
       <Field label="Discount %"><input type="number" min={0} max={95} className="input" value={pct} onChange={(e) => onChange((x) => withDiscount(x, mrp, num(e.target.value)))} /></Field>
-      <Field label="Bechne ki price (Rs)">
+      <Field label="Selling price (Rs)">
         <input type="number" min={0} className="input font-semibold" value={p.price}
           onChange={(e) => { const v = num(e.target.value); onChange((x) => { const { oldPrice: _o, ...r } = x; return v < mrp ? { ...r, price: v, oldPrice: mrp } : { ...r, price: v }; }); }} />
       </Field>
       <label className="flex items-center gap-2 self-end pb-2 text-sm font-medium">
-        <input type="checkbox" checked={!!p.featured} onChange={(e) => set({ featured: e.target.checked || undefined })} /> Home page par featured ⭐
+        <input type="checkbox" checked={!!p.featured} onChange={(e) => set({ featured: e.target.checked || undefined })} /> Featured on home page ⭐
       </label>
 
       <div className="rounded-xl border-2 border-dashed border-brand-200 bg-white p-3 sm:col-span-2 lg:col-span-4">
         <label className="flex items-center gap-2 text-sm font-semibold">
-          <input type="checkbox" checked={!!p.banner} onChange={(e) => set({ banner: e.target.checked || undefined })} /> 🎯 Website ke top banner mein dikhayein
+          <input type="checkbox" checked={!!p.banner} onChange={(e) => set({ banner: e.target.checked || undefined })} /> 🎯 Show in the website's top banner
         </label>
         {p.banner && (
           <input className="input mt-2" maxLength={200} value={p.bannerText ?? ""} onChange={(e) => set({ bannerText: e.target.value || undefined })}
-            placeholder="Banner ki chhoti detail (khali chhorein to description dikhegi)" />
+            placeholder="Short banner text (leave empty to use the description)" />
         )}
       </div>
 
@@ -188,7 +188,7 @@ function ProductEditor({ p, categories, onChange }: { p: Product; categories: Ca
       <Field label="Reviews"><input type="number" min={0} className="input" value={p.reviews} onChange={(e) => set({ reviews: num(e.target.value) })} /></Field>
 
       <Field label="Description" wide><textarea rows={3} className="input" value={p.description} onChange={(e) => set({ description: e.target.value })} /></Field>
-      <Field label="Specs (har line: Naam: Value)" wide>
+      <Field label="Specs (one per line — Name: Value)" wide>
         <textarea rows={4} className="input font-mono" value={specsText}
           onChange={(e) => {
             setSpecsText(e.target.value);
@@ -210,7 +210,7 @@ function CategoryEditor({ categories, products, onChange }: { categories: Catego
   const [icon, setIcon] = useState("📦");
   const addCat = () => {
     const id = slugify(name);
-    if (!id || categories.some((c) => c.id === id)) return alert("Naam khali hai ya pehle se mojood hai.");
+    if (!id || categories.some((c) => c.id === id)) return alert("Name is empty or already exists.");
     onChange([...categories, { id, name: name.trim(), icon }]);
     setName("");
   };
@@ -226,7 +226,7 @@ function CategoryEditor({ categories, products, onChange }: { categories: Catego
               <input className="input max-w-xs" value={c.name} onChange={(e) => onChange(categories.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
               <span className="text-xs text-stone-500">{count} products</span>
               <button className="px-2 text-red-600 disabled:opacity-30" disabled={count > 0 || categories.length === 1}
-                title={count > 0 ? "Pehle is category ke products hatayein" : "Delete"}
+                title={count > 0 ? "Remove this category's products first" : "Delete"}
                 onClick={() => onChange(categories.filter((_, j) => j !== i))}>🗑</button>
             </div>
           );
@@ -234,7 +234,7 @@ function CategoryEditor({ categories, products, onChange }: { categories: Catego
       </div>
       <div className="mt-3 flex gap-2">
         <input className="input w-16" value={icon} onChange={(e) => setIcon(e.target.value)} />
-        <input className="input max-w-xs" placeholder="Nayi category" value={name} onChange={(e) => setName(e.target.value)} />
+        <input className="input max-w-xs" placeholder="New category" value={name} onChange={(e) => setName(e.target.value)} />
         <button className="btn-primary" onClick={addCat}>Add</button>
       </div>
     </div>

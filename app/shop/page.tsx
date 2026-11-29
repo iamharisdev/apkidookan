@@ -10,7 +10,7 @@ export function generateMetadata({ searchParams }: { searchParams: SP }): Metada
   const filtered = !!(searchParams.q || searchParams.wish);
   return {
     title: "Shop — All Products",
-    description: `${store.name} ke tamam products: wood furniture, decor, kitchen, lighting, wiring aur appliances. Lahore se poore Pakistan mein delivery, Cash on Delivery.`,
+    description: `All ${store.name} products: wood furniture, decor, kitchen, lighting, wiring and appliances. Delivered across Pakistan from Lahore, Cash on Delivery.`,
     alternates: { canonical: searchParams.cat && !searchParams.q ? `/category/${searchParams.cat}` : "/shop" },
     openGraph: { images: ["/opengraph-image"], url: "/shop" },
     ...(filtered ? { robots: { index: false, follow: true } } : {}),

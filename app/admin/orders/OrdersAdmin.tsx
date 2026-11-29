@@ -42,10 +42,10 @@ export default function OrdersAdmin({ orders, month, months, openId, mailReady }
   const today = new Date().toDateString();
   const live = orders.filter((o) => o.status !== "cancelled");
   const stats = [
-    ["🆕", "Naye (action chahiye)", String(counts.new ?? 0)],
-    ["📅", "Aaj ke orders", String(orders.filter((o) => new Date(o.createdAt).toDateString() === today).length)],
-    ["🚚", "Dispatch baqi", String(counts.confirmed ?? 0)],
-    ["💰", "Is mahine ki sale", formatPrice(live.reduce((s, o) => s + o.total, 0))],
+    ["🆕", "New (needs action)", String(counts.new ?? 0)],
+    ["📅", "Today's orders", String(orders.filter((o) => new Date(o.createdAt).toDateString() === today).length)],
+    ["🚚", "Awaiting dispatch", String(counts.confirmed ?? 0)],
+    ["💰", "Sales this month", formatPrice(live.reduce((s, o) => s + o.total, 0))],
   ];
 
   return (
@@ -60,7 +60,7 @@ export default function OrdersAdmin({ orders, month, months, openId, mailReady }
 
       {!mailReady && (
         <p className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-          ✉️ Naye order ki email abhi band hai — Vercel mein <code>SMTP_USER</code> aur <code>SMTP_PASS</code> set karein (README dekhein).
+          ✉️ New-order emails are off — set <code>SMTP_USER</code> and <code>SMTP_PASS</code> in Vercel (see README).
         </p>
       )}
 
@@ -76,16 +76,16 @@ export default function OrdersAdmin({ orders, month, months, openId, mailReady }
       <div className="mb-4 flex flex-wrap gap-2">
         {(["all", "new", "confirmed", "dispatched", "delivered", "cancelled"] as const).map((s) => (
           <button key={s} onClick={() => setFilter(s)} className={`chip ${filter === s ? "chip-active" : ""}`}>
-            {s === "all" ? "Sab" : `${statusInfo[s].icon} ${statusInfo[s].label}`} <span className="opacity-70">({counts[s] ?? 0})</span>
+            {s === "all" ? "All" : `${statusInfo[s].icon} ${statusInfo[s].label}`} <span className="opacity-70">({counts[s] ?? 0})</span>
           </button>
         ))}
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Naam, phone, order ID, shehar..." className="input ml-auto max-w-xs" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, phone, order ID, city..." className="input ml-auto max-w-xs" />
       </div>
 
       {list.length === 0 ? (
         <div className="rounded-2xl bg-white p-10 text-center text-stone-500 shadow-soft">
           <span className="text-4xl">📭</span>
-          <p className="mt-2">{orders.length ? "Is filter mein koi order nahi." : `${monthName(month)} mein abhi koi order nahi aaya.`}</p>
+          <p className="mt-2">{orders.length ? "No orders match this filter." : `No orders yet in ${monthName(month)}.`}</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -129,18 +129,18 @@ function OrderDetail({ o, onSaved }: { o: Order; onSaved: () => void }) {
   const next = idx >= 0 && idx < statusFlow.length - 1 ? statusFlow[idx + 1] : null;
 
   const waText: Record<string, string> = {
-    new: `Assalam o Alaikum ${c.name}! ${store.name} se aap ka order ${o.id} (${formatPrice(o.total)}) mil gaya hai. Confirm karne ke liye ye message reply kar dein. Shukriya!`,
-    confirmed: `Assalam o Alaikum ${c.name}! Aap ka order ${o.id} confirm ho gaya hai. Jald dispatch kar diya jayega. — ${store.name}`,
-    dispatched: `Assalam o Alaikum ${c.name}! Aap ka order ${o.id} dispatch ho gaya hai 🚚${o.courier ? `\nCourier / Tracking: ${o.courier}` : ""}\n— ${store.name}`,
-    delivered: `Assalam o Alaikum ${c.name}! Umeed hai aap ko order ${o.id} pasand aaya. ${store.name} se khareedne ka shukriya! 🙏`,
-    cancelled: `Assalam o Alaikum ${c.name}, aap ka order ${o.id} cancel kar diya gaya hai. Koi sawal ho to batayein. — ${store.name}`,
+    new: `Hello ${c.name}! We've received your ${store.name} order ${o.id} (${formatPrice(o.total)}). Please reply to this message to confirm it. Thank you!`,
+    confirmed: `Hello ${c.name}! Your order ${o.id} is confirmed and will be dispatched soon. — ${store.name}`,
+    dispatched: `Hello ${c.name}! Your order ${o.id} has been dispatched 🚚${o.courier ? `\nCourier / Tracking: ${o.courier}` : ""}\n— ${store.name}`,
+    delivered: `Hello ${c.name}! We hope you're happy with order ${o.id}. Thank you for shopping with ${store.name}! 🙏`,
+    cancelled: `Hello ${c.name}, your order ${o.id} has been cancelled. Let us know if you have any questions. — ${store.name}`,
   };
 
   return (
     <div className="grid gap-6 border-t bg-stone-50/60 p-4 md:grid-cols-[1fr_320px]">
       <div className="space-y-5">
         <section>
-          <h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-stone-500">Saman</h3>
+          <h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-stone-500">Items</h3>
           <div className="divide-y rounded-xl bg-white">
             {o.items.map((i) => (
               <div key={i.id} className="flex items-center gap-3 p-3 text-sm">
@@ -159,8 +159,8 @@ function OrderDetail({ o, onSaved }: { o: Order; onSaved: () => void }) {
           <p className="mt-2 text-sm">
             {payLabel[o.payment]} ·{" "}
             <label className="inline-flex cursor-pointer items-center gap-1.5 font-semibold">
-              <input type="checkbox" checked={o.paid} disabled={busy} onChange={(e) => save({ paid: e.target.checked }, e.target.checked ? "Paid mark ho gaya." : "Unpaid mark ho gaya.")} className="h-4 w-4 accent-green-600" />
-              {o.paid ? <span className="text-green-700">✓ Paisa mil gaya</span> : <span className="text-stone-600">Paisa mil gaya?</span>}
+              <input type="checkbox" checked={o.paid} disabled={busy} onChange={(e) => save({ paid: e.target.checked }, e.target.checked ? "Marked as paid." : "Marked as unpaid.")} className="h-4 w-4 accent-green-600" />
+              {o.paid ? <span className="text-green-700">✓ Payment received</span> : <span className="text-stone-600">Payment received?</span>}
             </label>
           </p>
         </section>
@@ -175,7 +175,7 @@ function OrderDetail({ o, onSaved }: { o: Order; onSaved: () => void }) {
             <div className="mt-2 flex flex-wrap gap-2">
               <a href={`https://wa.me/${waNum(c.phone)}?text=${encodeURIComponent(waText[o.status])}`} target="_blank" rel="noopener noreferrer"
                 className="btn bg-[#25D366] py-1.5 text-white hover:brightness-95">💬 WhatsApp</a>
-              <button className="btn-outline py-1.5" onClick={async () => { await navigator.clipboard.writeText(fullAddress); setCopied(true); }}>{copied ? "✓ Copy" : "📋 Address copy"}</button>
+              <button className="btn-outline py-1.5" onClick={async () => { await navigator.clipboard.writeText(fullAddress); setCopied(true); }}>{copied ? "✓ Copied" : "📋 Copy address"}</button>
             </div>
           </div>
         </section>
@@ -190,15 +190,15 @@ function OrderDetail({ o, onSaved }: { o: Order; onSaved: () => void }) {
             ))}
           </ol>
           {next && o.status !== "cancelled" && (
-            <button disabled={busy} className="btn-primary w-full" onClick={() => save({ status: next, courier }, `${statusInfo[next].label} ho gaya. Customer ko WhatsApp kar dein.`)}>
-              {statusInfo[next].icon} {next === "confirmed" ? "Order confirm karein" : next === "dispatched" ? "Dispatch ho gaya" : "Deliver ho gaya"}
+            <button disabled={busy} className="btn-primary w-full" onClick={() => save({ status: next, courier }, `Marked as ${statusInfo[next].label}. Send the customer a WhatsApp update.`)}>
+              {statusInfo[next].icon} {next === "confirmed" ? "Confirm order" : next === "dispatched" ? "Mark as dispatched" : "Mark as delivered"}
             </button>
           )}
           <div className="mt-2 flex flex-wrap gap-2 text-xs">
             {o.status !== "cancelled" ? (
-              <button disabled={busy} className="text-red-600 hover:underline" onClick={() => confirm(`Order ${o.id} cancel karein?`) && save({ status: "cancelled" }, "Order cancel ho gaya.")}>Order cancel karein</button>
+              <button disabled={busy} className="text-red-600 hover:underline" onClick={() => confirm(`Cancel order ${o.id}?`) && save({ status: "cancelled" }, "Order cancelled.")}>Cancel order</button>
             ) : (
-              <button disabled={busy} className="text-brand-700 hover:underline" onClick={() => save({ status: "new" }, "Order wapas khul gaya.")}>Cancel wapas lein</button>
+              <button disabled={busy} className="text-brand-700 hover:underline" onClick={() => save({ status: "new" }, "Order reopened.")}>Undo cancel</button>
             )}
           </div>
         </section>
@@ -206,12 +206,12 @@ function OrderDetail({ o, onSaved }: { o: Order; onSaved: () => void }) {
         <section className="space-y-2 rounded-xl bg-white p-3">
           <label className="block text-sm"><span className="mb-1 block font-semibold">Courier / tracking</span>
             <input className="input" value={courier} onChange={(e) => setCourier(e.target.value)} placeholder="e.g. TCS — 1234567890" /></label>
-          <label className="block text-sm"><span className="mb-1 block font-semibold">Andar ka note (sirf admin)</span>
-            <textarea className="input" rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Customer ne shaam 5 baje ke baad delivery kaha" /></label>
+          <label className="block text-sm"><span className="mb-1 block font-semibold">Internal note (admin only)</span>
+            <textarea className="input" rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Customer asked for delivery after 5 pm" /></label>
           <button disabled={busy || (courier === (o.courier ?? "") && note === (o.adminNote ?? ""))} className="btn-outline w-full py-2"
-            onClick={() => save({ courier, adminNote: note }, "Save ho gaya.")}>Save</button>
+            onClick={() => save({ courier, adminNote: note }, "Saved.")}>Save</button>
         </section>
-        {busy && <p className="text-sm text-stone-500">Save ho raha hai...</p>}
+        {busy && <p className="text-sm text-stone-500">Saving...</p>}
         {msg && <p className={`text-sm ${msg.ok ? "text-green-700" : "text-red-600"}`}>{msg.text}</p>}
       </aside>
     </div>

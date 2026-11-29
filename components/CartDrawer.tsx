@@ -29,13 +29,13 @@ export default function CartDrawer() {
       <div className="absolute inset-0 animate-[fade-up_.2s_ease-out] bg-ink/40 backdrop-blur-sm" onClick={close} />
       <aside className="absolute right-0 top-0 flex h-full w-full max-w-md animate-slide-in flex-col bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b px-5 py-4">
-          <h2 className="text-lg font-bold">Aap ka cart <span className="text-stone-400">({count})</span></h2>
-          <button onClick={close} className="flex h-9 w-9 items-center justify-center rounded-full text-xl transition hover:rotate-90 hover:bg-stone-100" aria-label="Band karein">✕</button>
+          <h2 className="text-lg font-bold">Your cart <span className="text-stone-400">({count})</span></h2>
+          <button onClick={close} className="flex h-9 w-9 items-center justify-center rounded-full text-xl transition hover:rotate-90 hover:bg-stone-100" aria-label="Close">✕</button>
         </div>
 
         {items.length > 0 && (
           <div className="border-b bg-brand-50 px-5 py-3 text-sm">
-            {left > 0 ? <p>Sirf <b>{formatPrice(left)}</b> aur — phir delivery <b>free</b> 🚚</p> : <p className="font-semibold text-green-700">🎉 Mubarak ho! Aap ko free delivery mil gayi</p>}
+            {left > 0 ? <p>Add <b>{formatPrice(left)}</b> more for <b>free delivery</b> 🚚</p> : <p className="font-semibold text-green-700">🎉 Congrats! You get free delivery</p>}
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-brand-100">
               <div className="h-full rounded-full bg-gradient-to-r from-brand-400 to-green-500 transition-all duration-500" style={{ width: `${pct}%` }} />
             </div>
@@ -46,8 +46,8 @@ export default function CartDrawer() {
           {items.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
               <span className="animate-float text-6xl">🛒</span>
-              <p className="font-semibold">Cart khali hai</p>
-              <Link href="/shop" className="btn-primary" onClick={close}>Shopping shuru karein</Link>
+              <p className="font-semibold">Your cart is empty</p>
+              <Link href="/shop" className="btn-primary" onClick={close}>Start shopping</Link>
             </div>
           ) : (
             <ul className="divide-y">
@@ -63,11 +63,11 @@ export default function CartDrawer() {
                       <p className="text-sm font-bold text-brand-700">{formatPrice(p.price)}</p>
                       <div className="mt-auto flex items-center justify-between">
                         <div className="flex items-center rounded-lg border border-stone-200">
-                          <button className="h-8 w-8 transition hover:bg-stone-100" onClick={() => setQty(p.id, i.qty - 1)} aria-label="Kam">−</button>
+                          <button className="h-8 w-8 transition hover:bg-stone-100" onClick={() => setQty(p.id, i.qty - 1)} aria-label="Decrease">−</button>
                           <span key={i.qty} className="w-7 animate-pop text-center text-sm font-semibold">{i.qty}</span>
-                          <button className="h-8 w-8 transition hover:bg-stone-100 disabled:opacity-30" disabled={i.qty >= p.stock} onClick={() => setQty(p.id, i.qty + 1)} aria-label="Zyada">+</button>
+                          <button className="h-8 w-8 transition hover:bg-stone-100 disabled:opacity-30" disabled={i.qty >= p.stock} onClick={() => setQty(p.id, i.qty + 1)} aria-label="Increase">+</button>
                         </div>
-                        <button onClick={() => remove(p.id)} className="text-xs text-stone-400 transition hover:text-red-600">Hatayein</button>
+                        <button onClick={() => remove(p.id)} className="text-xs text-stone-400 transition hover:text-red-600">Remove</button>
                       </div>
                     </div>
                   </li>
@@ -81,7 +81,7 @@ export default function CartDrawer() {
           <div className="space-y-3 border-t px-5 py-4">
             <div className="flex justify-between text-lg font-bold"><span>Subtotal</span><span>{formatPrice(subtotal)}</span></div>
             <Link href="/checkout" className="btn-primary w-full py-3" onClick={close}>Checkout →</Link>
-            <Link href="/cart" className="block text-center text-sm font-medium text-stone-500 hover:text-brand-700" onClick={close}>Poora cart dekhein</Link>
+            <Link href="/cart" className="block text-center text-sm font-medium text-stone-500 hover:text-brand-700" onClick={close}>View full cart</Link>
           </div>
         )}
       </aside>

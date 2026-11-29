@@ -16,7 +16,7 @@ export default function Footer() {
         </div>
         <div>
           <p className="mb-2 font-semibold text-white">Help</p>
-          {[["/faq", "FAQ — Aam sawal"], ["/about", "About us"], ["/contact", "Contact"], ["/shop", "Sab products"]].map(([h, l]) => (
+          {[["/faq", "FAQ"], ["/about", "About us"], ["/contact", "Contact"], ["/shop", "All products"]].map(([h, l]) => (
             <Link key={h} href={h} className="block opacity-80 hover:opacity-100">{l}</Link>
           ))}
         </div>

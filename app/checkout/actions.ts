@@ -18,10 +18,10 @@ export type PlaceOrderResult = { ok: true; id: string; total: number; pay: PayMe
 const s = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
 
 export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResult> {
-  if (input?.website) return { ok: false, error: "Order nahi ho saka." };
+  if (input?.website) return { ok: false, error: "Could not place the order." };
   // Spam se bachao: ek IP se 10 minute mein 5 orders, sab mila kar 60
   if (!rateLimit("order", 5, 10 * 60) || !rateLimit("order-all", 60, 10 * 60, "*")) {
-    return { ok: false, error: "Bohat zyada orders — thodi der baad try karein ya hum se rabta karein." };
+    return { ok: false, error: "Too many orders — please try again later or contact us." };
   }
 
   const name = s(input.name, 80);
@@ -33,24 +33,24 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
   const notes = typeof input.notes === "string" ? input.notes.trim().slice(0, 500) : "";
   const pay: PayMethod = input.pay === "card" || input.pay === "wallet" ? input.pay : "cod";
 
-  if (!name) return { ok: false, error: "Apna naam likhein." };
-  if (!/^03\d{9}$/.test(phone)) return { ok: false, error: "Phone number 03XXXXXXXXX format mein likhein." };
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: "Email sahi nahi." };
-  if (address.length < 5) return { ok: false, error: "Poora address likhein." };
-  if (!city) return { ok: false, error: "Shehar chunein." };
+  if (!name) return { ok: false, error: "Please enter your name." };
+  if (!/^03\d{9}$/.test(phone)) return { ok: false, error: "Please enter your phone number as 03XXXXXXXXX." };
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: "Please enter a valid email." };
+  if (address.length < 5) return { ok: false, error: "Please enter your full address." };
+  if (!city) return { ok: false, error: "Please select your city." };
 
   // Qeemat hamesha server ke catalog se — browser par bharosa nahi
   const items: OrderItem[] = [];
   for (const it of Array.isArray(input.items) ? input.items.slice(0, 50) : []) {
     const p = products.find((x) => x.id === String(it?.id));
     if (!p) continue;
-    if (p.stock === 0) return { ok: false, error: `"${p.name}" ab stock mein nahi. Cart se hata kar dobara try karein.` };
+    if (p.stock === 0) return { ok: false, error: `"${p.name}" is out of stock. Please remove it from your cart and try again.` };
     const qty = Math.min(p.stock, Math.max(1, Math.floor(Number(it.qty) || 1)));
     const ex = items.find((x) => x.id === p.id);
     if (ex) ex.qty = Math.min(p.stock, ex.qty + qty);
     else items.push({ id: p.id, name: p.name, price: p.price, qty, icon: p.icon });
   }
-  if (!items.length) return { ok: false, error: "Cart khali hai." };
+  if (!items.length) return { ok: false, error: "Your cart is empty." };
 
   const subtotal = items.reduce((t, i) => t + i.price * i.qty, 0);
   const shipping = subtotal >= store.freeShippingOver ? 0 : store.shippingFee;
@@ -73,7 +73,7 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
     await saveNewOrder(order);
   } catch (e) {
     console.error("Order save fail", e);
-    return { ok: false, error: `Order save nahi ho saka. Dobara try karein ya rabta karein: ${store.phone || store.email}` };
+    return { ok: false, error: `We could not save your order. Please try again or contact us: ${store.phone || store.email}` };
   }
 
   // Email fail ho to bhi order ho chuka hai — sirf log karo

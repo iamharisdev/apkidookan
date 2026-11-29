@@ -17,7 +17,7 @@ export default function ZoomImage({ p }: { p: Product }) {
         style={{ transform: z ? "scale(1.8)" : "scale(1)", transformOrigin: z ? `${z.x}% ${z.y}%` : "center" }}>
         <ProductImage p={p} />
       </div>
-      <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-white/80 px-2.5 py-1 text-xs text-stone-600 backdrop-blur transition group-hover:opacity-0">🔍 Zoom ke liye hover karein</span>
+      <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-white/80 px-2.5 py-1 text-xs text-stone-600 backdrop-blur transition group-hover:opacity-0">🔍 Hover to zoom</span>
     </div>
   );
 }

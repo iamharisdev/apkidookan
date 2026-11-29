@@ -11,9 +11,9 @@ async function key(purpose: string, secret: string) {
 export async function seal(purpose: string, value: unknown) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const [secret] = secretsFor();
-  if (!secret) throw new Error("ADMIN_PASSWORD / APP_SECRET set nahi.");
+  if (!secret) throw new Error("ADMIN_PASSWORD / APP_SECRET is not set.");
   const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await key(purpose, secret), new TextEncoder().encode(JSON.stringify(value)));
-  return JSON.stringify({ v: 1, note: "Encrypted — sirf admin parh sakta hai", iv: Buffer.from(iv).toString("base64"), data: Buffer.from(data).toString("base64") }) + "\n";
+  return JSON.stringify({ v: 1, note: "Encrypted — admin only", iv: Buffer.from(iv).toString("base64"), data: Buffer.from(data).toString("base64") }) + "\n";
 }
 
 export async function open<T>(purpose: string, text: string | null, empty: T): Promise<T> {
@@ -25,5 +25,5 @@ export async function open<T>(purpose: string, text: string | null, empty: T): P
       return JSON.parse(new TextDecoder().decode(plain));
     } catch { /* agli key try karo */ }
   }
-  throw new Error("Data khul nahi raha — shayad APP_SECRET ya ADMIN_PASSWORD badla gaya hai. Purani value wapas lagayein.");
+  throw new Error("Could not decrypt data — APP_SECRET or ADMIN_PASSWORD may have changed. Restore the previous value.");
 }

@@ -51,7 +51,7 @@ export default function HeroBanner({ items }: { items: Product[] }) {
         setPaused(false);
       }}
       aria-roledescription="carousel"
-      aria-label="Khaas products"
+      aria-label="Featured products"
     >
       <div className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 animate-blob rounded-full bg-white/40 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-24 right-0 h-96 w-96 animate-blob rounded-full bg-white/30 blur-3xl [animation-delay:-6s]" />
@@ -61,7 +61,7 @@ export default function HeroBanner({ items }: { items: Product[] }) {
         <div key={p.id} className="order-2 animate-fade-up md:order-1">
           <div className="mb-4 flex flex-wrap gap-2">
             {off > 0 && <span className="rounded-full bg-gradient-to-r from-red-500 to-rose-600 px-3 py-1 text-xs font-bold text-white shadow">{off}% OFF</span>}
-            {!out && p.stock <= 5 && <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">⚡ Sirf {p.stock} baqi</span>}
+            {!out && p.stock <= 5 && <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">⚡ Only {p.stock} left</span>}
             {out && <span className="rounded-full bg-ink px-3 py-1 text-xs font-semibold text-white">Out of stock</span>}
           </div>
           <h2 className="text-3xl font-extrabold sm:text-4xl leading-[1.1] tracking-tight md:text-5xl lg:text-6xl">{p.name}</h2>
@@ -70,10 +70,10 @@ export default function HeroBanner({ items }: { items: Product[] }) {
             <span className="text-3xl font-extrabold text-brand-800 sm:text-4xl">{formatPrice(p.price)}</span>
             {p.oldPrice && <span className="text-xl text-stone-500 line-through">{formatPrice(p.oldPrice)}</span>}
           </div>
-          {p.oldPrice && <p className="mt-1 text-sm font-semibold text-green-700">Aap bachayenge {formatPrice(p.oldPrice - p.price)}</p>}
+          {p.oldPrice && <p className="mt-1 text-sm font-semibold text-green-700">You save {formatPrice(p.oldPrice - p.price)}</p>}
           <div className="mt-7 flex flex-wrap gap-3">
             <button onClick={addToCart} disabled={out} className={`btn-primary px-7 py-3.5 text-base ${added === p.id ? "!from-green-500 !to-green-700" : ""}`}>
-              {out ? "Out of stock" : added === p.id ? "✓ Cart mein aa gaya" : "🛒 Add to cart"}
+              {out ? "Out of stock" : added === p.id ? "✓ Added to cart" : "🛒 Add to cart"}
             </button>
             <Link href={`/product/${p.slug}`} className="btn border-2 border-ink/80 bg-white/60 px-7 py-3.5 text-base backdrop-blur hover:bg-ink hover:text-white">Details →</Link>
           </div>
@@ -96,9 +96,9 @@ export default function HeroBanner({ items }: { items: Product[] }) {
 
       {n > 1 && (
         <>
-          <button onClick={() => go(i - 1)} aria-label="Pichla"
+          <button onClick={() => go(i - 1)} aria-label="Previous"
             className="absolute left-3 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 text-xl shadow-lg backdrop-blur transition hover:scale-110 hover:bg-white md:flex">‹</button>
-          <button onClick={() => go(i + 1)} aria-label="Agla"
+          <button onClick={() => go(i + 1)} aria-label="Next"
             className="absolute right-3 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 text-xl shadow-lg backdrop-blur transition hover:scale-110 hover:bg-white md:flex">›</button>
           <div className="absolute bottom-5 left-1/2 flex -translate-x-1/2 gap-2">
             {items.map((x, k) => (

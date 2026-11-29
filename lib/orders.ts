@@ -22,7 +22,7 @@ export type Order = {
 };
 
 export const statusInfo: Record<OrderStatus, { label: string; icon: string; cls: string }> = {
-  new: { label: "Naya", icon: "🆕", cls: "bg-amber-100 text-amber-800 border-amber-200" },
+  new: { label: "New", icon: "🆕", cls: "bg-amber-100 text-amber-800 border-amber-200" },
   confirmed: { label: "Confirmed", icon: "📞", cls: "bg-blue-100 text-blue-800 border-blue-200" },
   dispatched: { label: "Dispatched", icon: "🚚", cls: "bg-violet-100 text-violet-800 border-violet-200" },
   delivered: { label: "Delivered", icon: "✅", cls: "bg-green-100 text-green-800 border-green-200" },
@@ -33,6 +33,6 @@ export const statusFlow: OrderStatus[] = ["new", "confirmed", "dispatched", "del
 
 export const payLabel: Record<PayMethod, string> = {
   cod: "💵 Cash on Delivery",
-  card: "💳 Card (payment baqi)",
-  wallet: "📱 JazzCash / Easypaisa (payment baqi)",
+  card: "💳 Card (payment pending)",
+  wallet: "📱 JazzCash / Easypaisa (payment pending)",
 };

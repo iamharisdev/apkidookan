@@ -7,7 +7,7 @@ export default function Summary({ subtotal, shipping, children }: { subtotal: nu
       <div className="space-y-2 text-sm">
         <Row l="Subtotal" r={formatPrice(subtotal)} />
         <Row l="Shipping" r={shipping ? formatPrice(shipping) : "FREE"} />
-        {shipping > 0 && <p className="text-xs text-brand-700">Rs {(store.freeShippingOver - subtotal).toLocaleString()} aur add karein free delivery ke liye</p>}
+        {shipping > 0 && <p className="text-xs text-brand-700">Add Rs {(store.freeShippingOver - subtotal).toLocaleString()} more for free delivery</p>}
         <div className="border-t pt-2"><Row l="Total" r={formatPrice(subtotal + shipping)} bold /></div>
       </div>
       {children}

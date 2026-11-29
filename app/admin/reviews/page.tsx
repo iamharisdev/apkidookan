@@ -13,7 +13,7 @@ export default async function AdminReviewsPage() {
   } catch (e) {
     return (
       <div className="container-x py-16">
-        <h1 className="text-2xl font-bold">Reviews load nahi ho sake</h1>
+        <h1 className="text-2xl font-bold">Could not load reviews</h1>
         <p className="mt-3 text-red-600">{e instanceof Error ? e.message : String(e)}</p>
       </div>
     );

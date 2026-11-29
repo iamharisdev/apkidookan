@@ -18,13 +18,13 @@ export default function Testimonials() {
       <Reveal className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-semibold uppercase tracking-widest text-brand-600">Reviews</p>
-          <h2 className="mt-1 text-3xl font-extrabold">Customers kya kehte hain 💬</h2>
+          <h2 className="mt-1 text-3xl font-extrabold">What our customers say 💬</h2>
           <p className="mt-1 text-sm text-stone-500"><span className="text-amber-400">★</span> {avg.toFixed(1)} average · {reviews.length} review{reviews.length > 1 ? "s" : ""}</p>
         </div>
         {list.length > 1 && (
           <div className="flex gap-2">
-            <button onClick={() => scroll(-1)} aria-label="Pichle" className="flex h-10 w-10 items-center justify-center rounded-full border border-stone-300 bg-white transition hover:border-brand-500 hover:bg-brand-50">‹</button>
-            <button onClick={() => scroll(1)} aria-label="Agle" className="flex h-10 w-10 items-center justify-center rounded-full border border-stone-300 bg-white transition hover:border-brand-500 hover:bg-brand-50">›</button>
+            <button onClick={() => scroll(-1)} aria-label="Previous" className="flex h-10 w-10 items-center justify-center rounded-full border border-stone-300 bg-white transition hover:border-brand-500 hover:bg-brand-50">‹</button>
+            <button onClick={() => scroll(1)} aria-label="Next" className="flex h-10 w-10 items-center justify-center rounded-full border border-stone-300 bg-white transition hover:border-brand-500 hover:bg-brand-50">›</button>
           </div>
         )}
       </Reveal>

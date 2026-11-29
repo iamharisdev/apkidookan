@@ -19,11 +19,11 @@ export function generateStaticParams() {
 
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const p = getProduct(params.slug);
-  if (!p) return { title: "Product nahi mila" };
+  if (!p) return { title: "Product not found" };
   const cat = getCategory(p.category);
   const off = p.oldPrice ? ` (${Math.round((1 - p.price / p.oldPrice) * 100)}% off)` : "";
   const title = `${p.name} — ${formatPrice(p.price)}${off}`;
-  const description = `${p.description} ${cat ? cat.name + " · " : ""}Lahore se poore Pakistan mein delivery, Cash on Delivery, ${store.returnDays} din wapsi.`.slice(0, 300);
+  const description = `${p.description} ${cat ? cat.name + " · " : ""}Delivered across Pakistan from Lahore, Cash on Delivery, ${store.returnDays}-day returns.`.slice(0, 300);
   return {
     title,
     description,
@@ -61,15 +61,15 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
           <div className="mt-4 flex items-baseline gap-3">
             <span className="text-3xl font-extrabold text-brand-700">{formatPrice(p.price)}</span>
             {p.oldPrice && <span className="text-lg text-stone-400 line-through">{formatPrice(p.oldPrice)}</span>}
-            {p.oldPrice && <span className="rounded-full bg-green-100 px-2.5 py-0.5 text-sm font-semibold text-green-700">{formatPrice(p.oldPrice - p.price)} bachat</span>}
+            {p.oldPrice && <span className="rounded-full bg-green-100 px-2.5 py-0.5 text-sm font-semibold text-green-700">Save {formatPrice(p.oldPrice - p.price)}</span>}
           </div>
           <p className={`mt-2 text-sm font-medium ${p.stock ? "text-green-700" : "text-red-600"}`}>
-            {p.stock ? (p.stock <= 5 ? `⚡ Jaldi karein — sirf ${p.stock} baqi` : `✓ In stock (${p.stock} available)`) : "Out of stock"}
+            {p.stock ? (p.stock <= 5 ? `⚡ Hurry — only ${p.stock} left` : `✓ In stock (${p.stock} available)`) : "Out of stock"}
           </p>
           <p className="mt-4 text-stone-700">{p.description}</p>
           <AddToCart id={p.id} stock={p.stock} />
           <div className="mt-6 grid grid-cols-3 gap-2 text-center text-xs">
-            {[["🚚", p.price >= store.freeShippingOver ? "Free delivery" : `Delivery ${formatPrice(store.shippingFee)}`], ["💵", "Cash on delivery"], ["↩️", "7-din wapsi"]].map(([i, t]) => (
+            {[["🚚", p.price >= store.freeShippingOver ? "Free delivery" : `Delivery ${formatPrice(store.shippingFee)}`], ["💵", "Cash on delivery"], ["↩️", "7-day returns"]].map(([i, t]) => (
               <div key={t} className="rounded-xl border border-stone-200 bg-white p-3"><span className="block text-xl">{i}</span>{t}</div>
             ))}
           </div>
@@ -87,7 +87,7 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
       <ProductReviews list={reviewsFor(p.id)} />
       {related.length > 0 && (
         <section className="mt-14">
-          <Reveal><h2 className="mb-5 text-2xl font-extrabold">Ye bhi pasand aayenge</h2></Reveal>
+          <Reveal><h2 className="mb-5 text-2xl font-extrabold">You may also like</h2></Reveal>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">{related.map((r, i) => <Reveal key={r.id} delay={i * 80}><ProductCard p={r} /></Reveal>)}</div>
         </section>
       )}

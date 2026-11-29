@@ -47,7 +47,7 @@ function SearchBox({ onDone, autoFocus }: { onDone?: () => void; autoFocus?: boo
       <input value={q} autoFocus={autoFocus}
         onChange={(e) => { setQ(e.target.value); setActive(-1); setFocus(true); }}
         onFocus={() => setFocus(true)} onKeyDown={onKey}
-        placeholder="Kya dhoond rahe hain?" className="input rounded-full pl-9" aria-label="Search" />
+        placeholder="Search products..." className="input rounded-full pl-9" aria-label="Search" />
       {focus && term && (
         <div className="absolute left-0 right-0 top-full z-50 mt-2 animate-fade-up overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-lift">
           {hits.length ? hits.map((p, i) => (
@@ -57,8 +57,8 @@ function SearchBox({ onDone, autoFocus }: { onDone?: () => void; autoFocus?: boo
               <span className="min-w-0 flex-1 truncate text-sm">{p.name}</span>
               <span className="text-sm font-semibold text-brand-700">{formatPrice(p.price)}</span>
             </button>
-          )) : <p className="px-4 py-3 text-sm text-stone-500">&ldquo;{q}&rdquo; ke liye kuch nahi mila</p>}
-          {hits.length > 0 && <button onMouseEnter={() => setActive(-1)} className="block w-full border-t bg-stone-50 px-4 py-2 text-left text-sm font-semibold text-brand-700 hover:bg-brand-50">Sab results dekhein →</button>}
+          )) : <p className="px-4 py-3 text-sm text-stone-500">No results for &ldquo;{q}&rdquo;</p>}
+          {hits.length > 0 && <button onMouseEnter={() => setActive(-1)} className="block w-full border-t bg-stone-50 px-4 py-2 text-left text-sm font-semibold text-brand-700 hover:bg-brand-50">See all results →</button>}
         </div>
       )}
     </form>
@@ -85,11 +85,11 @@ export default function Header() {
         <div className="flex w-max animate-marquee gap-12 whitespace-nowrap hover:[animation-play-state:paused]">
           {[0, 1].map((k) => (
             <div key={k} className="flex gap-12" aria-hidden={k === 1}>
-              <span>🚚 Rs {store.freeShippingOver.toLocaleString()} se zyada ke order par free delivery</span>
+              <span>🚚 Free delivery on orders over Rs {store.freeShippingOver.toLocaleString()}</span>
               <span>💵 Cash on Delivery available</span>
-              <span>↩️ 7 din mein aasaan wapsi</span>
+              <span>↩️ Easy 7-day returns</span>
               <span>{store.phone ? `📞 ${store.phone}` : `✉️ ${store.email}`}</span>
-              <span>🛡️ Selected items par warranty</span>
+              <span>🛡️ Warranty on selected items</span>
             </div>
           ))}
         </div>

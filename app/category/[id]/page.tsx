@@ -13,10 +13,10 @@ export function generateStaticParams() {
 
 export function generateMetadata({ params }: { params: { id: string } }): Metadata {
   const c = getCategory(params.id);
-  if (!c) return { title: "Category nahi mili" };
+  if (!c) return { title: "Category not found" };
   const count = products.filter((p) => p.category === c.id).length;
   const title = `${c.name} — Online in Lahore & Pakistan`;
-  const description = `${categoryDescription(c)} ${count} products · Cash on Delivery · ${store.returnDays} din wapsi.`;
+  const description = `${categoryDescription(c)} ${count} products · Cash on Delivery · ${store.returnDays}-day returns.`;
   return {
     title,
     description,

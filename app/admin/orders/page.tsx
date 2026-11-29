@@ -18,7 +18,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
   } catch (e) {
     return (
       <div className="container-x py-16">
-        <h1 className="text-2xl font-bold">Orders load nahi ho sake</h1>
+        <h1 className="text-2xl font-bold">Could not load orders</h1>
         <p className="mt-3 text-red-600">{e instanceof Error ? e.message : String(e)}</p>
       </div>
     );
